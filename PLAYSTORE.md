@@ -28,7 +28,8 @@ Facts about the build (checked for 1.9.0):
 | Package name | `bd.joruri.joruri_bd` |
 | Target API | 36 (Android 16), minimum API 26 (Android 8) |
 | Signing | the Joruri release key (`android/key.properties`), SHA-256 `97:84:0D:75:17:DE:69:AB:7C:C8:89:38:16:83:82:0E:21:85:04:0B:0C:49:6D:3B:1B:10:B7:64:8A:4A:BE:32` |
-| Version | from `pubspec.yaml` (`1.9.0+21` → version code 21) |
+| Version | from `pubspec.yaml` (`1.10.0+22` → version code 22) |
+| Play app signing key | SHA-1 `0C:F2:8B:C1:00:B0:1B:F1:59:1E:D2:0D:B8:4E:BA:7A:B0:24:40:BF`, SHA-256 `35:37:DC:C1:3C:E1:37:70:BF:18:BF:4E:70:FF:11:EA:DB:44:16:08:69:26:96:59:57:B4:A3:D4:A5:59:28:43` (Google-managed; added to Firebase on 2026-11-28) |
 
 **Signing.** Use Play App Signing. Upload the bundle signed with the Joruri
 release key; that key becomes the *upload key*. Keep `key.properties` and the
@@ -39,7 +40,11 @@ key*. Copy the SHA-1 and SHA-256 of that key from Play Console → Test and
 release → App integrity, and add both in Firebase Console → Project settings →
 Android app `bd.joruri.joruri_bd` → *Add fingerprint*. If you skip this, Google
 sign-in fails on copies installed from Play. E-mail and password login keeps
-working either way.
+working either way. (Done on 2026-11-28 for the key in the table above.)
+
+Play-installed copies are signed with Google's key and GitHub APKs with the
+Joruri key, so a phone can't switch from one to the other without uninstalling
+first. Each copy keeps getting updates from where it was installed.
 
 ## 2. Store listing
 
@@ -140,5 +145,13 @@ user taps Send. So the SMS and Call Log permissions declaration is not needed.
    testers for 14 days** before Production is unlocked.
 3. Then promote the same release to **Production**.
 
+**Status (2026-11-28):** 1.10.0 (version code 22) was sent for review on the
+closed track *Closed testing - Alpha* (Bangladesh, e-mail list *Joruri BD
+testers*), together with the store listing and all App content forms. Next:
+get at least 12 testers opted in through the test link and keep them for 14
+days, then apply for Production access in Play Console.
+
 For each new version: raise the version in `pubspec.yaml`, run `release.ps1`,
-and upload the new `joruri-bd-play.aab` in Play Console.
+and upload the new `joruri-bd-play.aab` in Play Console (the file is larger
+than most browser upload helpers allow, so pick it in the Upload dialog
+yourself).
