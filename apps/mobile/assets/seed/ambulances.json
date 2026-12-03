@@ -1,0 +1,920 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "2026-12-03.1",
+  "ambulances": [
+    {
+      "id": "amb-al-markazul-islami",
+      "name": {
+        "en": "Al-Markazul Islami ambulance service",
+        "bn": "আল-মারকাজুল ইসলামী অ্যাম্বুলেন্স সার্ভিস"
+      },
+      "providerType": "other",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01819732905",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "21/17 Babar Road, Mohammadpur, Dhaka",
+        "bn": "২১/১৭ বাবর রোড, মোহাম্মদপুর, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-evercare-dhaka",
+      "name": {
+        "en": "Evercare Hospital Dhaka (formerly Apollo)",
+        "bn": "এভারকেয়ার হাসপাতাল ঢাকা (সাবেক অ্যাপোলো)"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01714090000",
+      "altPhone": "10678",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "Plot 81, Block E, Bashundhara R/A, Dhaka",
+        "bn": "প্লট ৮১, ব্লক ই, বসুন্ধরা আ/এ, ঢাকা"
+      },
+      "verification": {
+        "status": "verified",
+        "sourceName": "Evercare Hospital Dhaka — Accident & Emergency",
+        "sourceUrl": "https://www.evercarebd.com/en/dhaka/specialities/accident-emergency",
+        "note": "Hospital website: \"Hotline: 10678, Ambulance: 01714-090000\" (checked 2026-11-24).",
+        "checkedOn": "2026-11-24"
+      }
+    },
+    {
+      "id": "amb-aysha-memorial",
+      "name": {
+        "en": "Aysha Memorial Specialised Hospital",
+        "bn": "আয়শা মেমোরিয়াল স্পেশালাইজড হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01919372647",
+      "altPhone": "01915490007",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "74/G Peak Square, Mohakhali, Dhaka",
+        "bn": "৭৪/জি পিক স্কয়ার, মহাখালী, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-cmh-dhaka",
+      "name": {
+        "en": "CMH Dhaka, 24-hour ambulance",
+        "bn": "সিএমএইচ ঢাকা, ২৪ ঘণ্টা অ্যাম্বুলেন্স"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01769013311",
+      "altPhone": "01724579521",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "Combined Military Hospital, Dhaka Cantonment (Emergency & Casualty)",
+        "bn": "সম্মিলিত সামরিক হাসপাতাল, ঢাকা সেনানিবাস (জরুরি বিভাগ)"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-comfort-nursing-home",
+      "name": {
+        "en": "Comfort Nursing Home",
+        "bn": "কমফোর্ট নার্সিং হোম"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01731956033",
+      "altPhone": "01552468377",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "167/B Green Road, Dhanmondi, Dhaka",
+        "bn": "১৬৭/বি গ্রিন রোড, ধানমন্ডি, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-criticare-ems",
+      "name": {
+        "en": "Criticare EMS",
+        "bn": "ক্রিটিকেয়ার ইএমএস"
+      },
+      "providerType": "private",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01711191947",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "A.K. Complex (2nd floor), 19 Green Road, Dhaka",
+        "bn": "এ.কে. কমপ্লেক্স (২য় তলা), ১৯ গ্রিন রোড, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-dagma-hospital",
+      "name": {
+        "en": "Dagma Diagnostic Hospital",
+        "bn": "ডাগমা ডায়াগনস্টিক হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01921088076",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "Cha-88/1 Bir Uttam Rafiqul Islam Avenue, North Badda, Dhaka",
+        "bn": "ছ-৮৮/১ বীর উত্তম রফিকুল ইসলাম এভিনিউ, উত্তর বাড্ডা, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-day-night-ambulance",
+      "name": {
+        "en": "Day-Night Ambulance Service",
+        "bn": "ডে-নাইট অ্যাম্বুলেন্স সার্ভিস"
+      },
+      "providerType": "private",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01711544328",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "Dhaka",
+        "bn": "ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-haf-hospital",
+      "name": {
+        "en": "H.A.F. General Hospital",
+        "bn": "এইচ.এ.এফ. জেনারেল হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01741331446",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "Cha-88/5 Hasen Uddin Road, North Badda, Dhaka",
+        "bn": "ছ-৮৮/৫ হাসেন উদ্দিন রোড, উত্তর বাড্ডা, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-ibrahim-cardiac",
+      "name": {
+        "en": "Ibrahim Cardiac Hospital, 24-hour ambulance",
+        "bn": "ইব্রাহিম কার্ডিয়াক হাসপাতাল, ২৪ ঘণ্টা অ্যাম্বুলেন্স"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01713003004",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "Shahbag, Dhaka",
+        "bn": "শাহবাগ, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-panjeri-hospital",
+      "name": {
+        "en": "Panjeri Hospital",
+        "bn": "পাঞ্জেরী হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01678074437",
+      "altPhone": "01727360727",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "K-11/1 Shahjahanpur bus stand, Progoti Sarani, Dhaka",
+        "bn": "কে-১১/১ শাহজাহানপুর বাসস্ট্যান্ড, প্রগতি সরণি, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-rafa-medical",
+      "name": {
+        "en": "Rafa Medical",
+        "bn": "রাফা মেডিকেল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01975090807",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "Insurance Academy Bhaban, 53 Mohakhali TB Gate, Dhaka",
+        "bn": "ইন্স্যুরেন্স একাডেমি ভবন, ৫৩ মহাখালী টিবি গেট, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-shahabuddin-medical",
+      "name": {
+        "en": "Shahabuddin Medical College Hospital",
+        "bn": "শাহাবুদ্দিন মেডিকেল কলেজ হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01716777790",
+      "altPhone": "01919777790",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "House 12, Road 113/A, Gulshan 2, Dhaka",
+        "bn": "বাড়ি ১২, রোড ১১৩/এ, গুলশান ২, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-united-hospital",
+      "name": {
+        "en": "United Hospital",
+        "bn": "ইউনাইটেড হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01914001234",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "Plot 15, Road 71, Gulshan 2, Dhaka",
+        "bn": "প্লট ১৫, রোড ৭১, গুলশান ২, ঢাকা"
+      },
+      "verification": {
+        "status": "verified",
+        "sourceName": "Australian High Commission Dhaka — Information for Australians in Bangladesh (Sep 2024)",
+        "sourceUrl": "https://bangladesh.embassy.gov.au/files/daca/09102024%20Information%20for%20Australians%20in%20Bangladesh%20-%20Updated%2030%20September%202024.pdf",
+        "note": "Listed as \"Emergency +880 1914 001234\" for United Hospital, Gulshan 2 (checked 2026-11-24). The 2021 number 01914-001326 was replaced.",
+        "checkedOn": "2026-11-24"
+      }
+    },
+    {
+      "id": "amb-modern-ambulance",
+      "name": {
+        "en": "Modern Ambulance Service",
+        "bn": "মডার্ন অ্যাম্বুলেন্স সার্ভিস"
+      },
+      "providerType": "private",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01711450839",
+      "altPhone": "01933342273",
+      "otherPhones": [
+        "01924860108"
+      ],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "PG Hospital gate 1, Shahbag, Dhaka",
+        "bn": "পিজি হাসপাতাল ১ নম্বর গেট, শাহবাগ, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-labaid-dhanmondi",
+      "name": {
+        "en": "Labaid Hospital",
+        "bn": "ল্যাবএইড হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01713330088",
+      "altPhone": "01713091940",
+      "otherPhones": [
+        "10606"
+      ],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "House 6, Road 4, Dhanmondi, Dhaka",
+        "bn": "বাড়ি ৬, রোড ৪, ধানমন্ডি, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-desh-ambulance",
+      "name": {
+        "en": "Desh Ambulance Service",
+        "bn": "দেশ অ্যাম্বুলেন্স সার্ভিস"
+      },
+      "providerType": "private",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01790509607",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "82 East Ahmed Nagar, Mirpur, Dhaka",
+        "bn": "৮২ পূর্ব আহমেদ নগর, মিরপুর, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-ad-din-dhaka",
+      "name": {
+        "en": "Ad-Din Medical College Hospital",
+        "bn": "আদ্-দ্বীন মেডিকেল কলেজ হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01713488411",
+      "altPhone": "01713488412",
+      "otherPhones": [
+        "10610"
+      ],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "2 Bara Moghbazar, Outer Circular Road, Dhaka",
+        "bn": "২ বড় মগবাজার, আউটার সার্কুলার রোড, ঢাকা"
+      },
+      "verification": {
+        "status": "verified",
+        "sourceName": "Ad-din Foundation — Ambulance service",
+        "sourceUrl": "https://awmch.addinhospital.org/?p=448",
+        "note": "Ad-din ambulance table: Moghbazar 10610, 01713-488411, 01713-488412 (checked 2026-11-24).",
+        "checkedOn": "2026-11-24"
+      }
+    },
+    {
+      "id": "amb-islami-bank-mirpur",
+      "name": {
+        "en": "Islami Bank Hospital Mirpur",
+        "bn": "ইসলামী ব্যাংক হাসপাতাল মিরপুর"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01992346634",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "Plot 31, Main Road 3, Begum Rokeya Sarani, Mirpur, Dhaka",
+        "bn": "প্লট ৩১, মেইন রোড ৩, বেগম রোকেয়া সরণি, মিরপুর, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-24-hours-ambulance",
+      "name": {
+        "en": "24 Hours Ambulance",
+        "bn": "২৪ আওয়ার্স অ্যাম্বুলেন্স"
+      },
+      "providerType": "private",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01911125156",
+      "altPhone": "01710060020",
+      "otherPhones": [],
+      "divisionId": "dhaka",
+      "districtId": "dhaka",
+      "address": {
+        "en": "Moghbazar, Airport Road, Basabo and Dhanmondi, Dhaka",
+        "bn": "মগবাজার, এয়ারপোর্ট রোড, বাসাবো ও ধানমন্ডি, ঢাকা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-alif-ambulance",
+      "name": {
+        "en": "Alif Ambulance",
+        "bn": "আলিফ অ্যাম্বুলেন্স"
+      },
+      "providerType": "private",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01701777782",
+      "otherPhones": [],
+      "divisionId": "chattogram",
+      "districtId": "chattogram",
+      "address": {
+        "en": "Panchlaish, Chattogram",
+        "bn": "পাঁচলাইশ, চট্টগ্রাম"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-afc-fortis-ctg",
+      "name": {
+        "en": "AFC Health Fortis Heart Institute",
+        "bn": "এএফসি হেলথ ফর্টিস হার্ট ইনস্টিটিউট"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01933226666",
+      "otherPhones": [],
+      "divisionId": "chattogram",
+      "districtId": "chattogram",
+      "address": {
+        "en": "12/12 O.R. Nizam Road, Chattogram",
+        "bn": "১২/১২ ও.আর. নিজাম রোড, চট্টগ্রাম"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-evercare-ctg",
+      "name": {
+        "en": "Evercare Hospital Chattogram (formerly Chattogram Apollo)",
+        "bn": "এভারকেয়ার হাসপাতাল চট্টগ্রাম (সাবেক চট্টগ্রাম অ্যাপোলো)"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01313779966",
+      "altPhone": "10663",
+      "otherPhones": [],
+      "divisionId": "chattogram",
+      "districtId": "chattogram",
+      "address": {
+        "en": "3095/A O.R. Nizam Road (GEC/Golpahar), Panchlaish, Chattogram",
+        "bn": "৩০৯৫/এ ও.আর. নিজাম রোড (গোলপাহাড়), পাঁচলাইশ, চট্টগ্রাম"
+      },
+      "verification": {
+        "status": "verified",
+        "sourceName": "Evercare Hospital Chattogram — Accident & Emergency",
+        "sourceUrl": "https://www.evercarebd.com/chattogram/specialities/accident-emergency/",
+        "note": "Hospital website: \"Hotline: 10663, Ambulance: 01313-779966\" (checked 2026-11-24). The 2021 number 01714-162759 was replaced.",
+        "checkedOn": "2026-11-24"
+      }
+    },
+    {
+      "id": "amb-cmch",
+      "name": {
+        "en": "Chattogram Medical College Hospital",
+        "bn": "চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01819637685",
+      "otherPhones": [],
+      "divisionId": "chattogram",
+      "districtId": "chattogram",
+      "address": {
+        "en": "57 K.B. Fazlul Kader Road, Panchlaish, Chattogram",
+        "bn": "৫৭ কে.বি. ফজলুল কাদের রোড, পাঁচলাইশ, চট্টগ্রাম"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-islami-bank-ctg",
+      "name": {
+        "en": "Islami Bank Hospital Chattogram",
+        "bn": "ইসলামী ব্যাংক হাসপাতাল চট্টগ্রাম"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01731253990",
+      "otherPhones": [],
+      "divisionId": "chattogram",
+      "districtId": "chattogram",
+      "address": {
+        "en": "3 Sheikh Mujib Road, Agrabad, Chattogram",
+        "bn": "৩ শেখ মুজিব রোড, আগ্রাবাদ, চট্টগ্রাম"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-cumilla-trauma",
+      "name": {
+        "en": "Cumilla Trauma Centre",
+        "bn": "কুমিল্লা ট্রমা সেন্টার"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01735274020",
+      "otherPhones": [],
+      "divisionId": "chattogram",
+      "districtId": "cumilla",
+      "address": {
+        "en": "511 Nazrul Avenue, Cumilla",
+        "bn": "৫১১ নজরুল এভিনিউ, কুমিল্লা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-gomti-hospital",
+      "name": {
+        "en": "Cumilla Gomti Hospital",
+        "bn": "কুমিল্লা গোমতী হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01842798083",
+      "otherPhones": [],
+      "divisionId": "chattogram",
+      "districtId": "cumilla",
+      "address": {
+        "en": "Nazrul Avenue, Kandirpar, Cumilla",
+        "bn": "নজরুল এভিনিউ, কান্দিরপাড়, কুমিল্লা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-eastern-medical",
+      "name": {
+        "en": "Eastern Medical College Hospital",
+        "bn": "ইস্টার্ন মেডিকেল কলেজ হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01730014800",
+      "altPhone": "01717031411",
+      "otherPhones": [
+        "01748800590"
+      ],
+      "divisionId": "chattogram",
+      "districtId": "cumilla",
+      "address": {
+        "en": "Kabila, Dhaka–Chattogram highway, Burichang, Cumilla",
+        "bn": "কাবিলা, ঢাকা–চট্টগ্রাম মহাসড়ক, বুড়িচং, কুমিল্লা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-islami-bank-rajshahi",
+      "name": {
+        "en": "Islami Bank Medical College Hospital",
+        "bn": "ইসলামী ব্যাংক মেডিকেল কলেজ হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01763930101",
+      "otherPhones": [],
+      "divisionId": "rajshahi",
+      "districtId": "rajshahi",
+      "address": {
+        "en": "Medical College Road, Rajshahi",
+        "bn": "মেডিকেল কলেজ রোড, রাজশাহী"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-ad-din-akij",
+      "name": {
+        "en": "Ad-Din Akij Medical College Hospital",
+        "bn": "আদ্-দ্বীন আকিজ মেডিকেল কলেজ হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01713488422",
+      "otherPhones": [],
+      "divisionId": "khulna",
+      "districtId": "khulna",
+      "address": {
+        "en": "Boikali, Khulna",
+        "bn": "বৈকালী, খুলনা"
+      },
+      "verification": {
+        "status": "verified",
+        "sourceName": "Ad-din Foundation — Ambulance service",
+        "sourceUrl": "https://awmch.addinhospital.org/?p=448",
+        "note": "Ad-din ambulance table: Ad-din Akij Medical College Hospital, Khulna, 01713-488422 (checked 2026-11-24).",
+        "checkedOn": "2026-11-24"
+      }
+    },
+    {
+      "id": "amb-khulna-city-medical",
+      "name": {
+        "en": "Khulna City Medical College Hospital",
+        "bn": "খুলনা সিটি মেডিকেল কলেজ হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01858209392",
+      "otherPhones": [],
+      "divisionId": "khulna",
+      "districtId": "khulna",
+      "address": {
+        "en": "33 KDA Avenue, Royal Mor, Khulna",
+        "bn": "৩৩ কেডিএ এভিনিউ, রয়েল মোড়, খুলনা"
+      },
+      "verification": {
+        "status": "unverified",
+        "sourceName": "MedicsBD ambulance list (archived 12 Aug 2021)",
+        "sourceUrl": "https://web.archive.org/web/20210812002048/https://medicsbd.com/ambulance-info/",
+        "checkedOn": "2026-11-17",
+        "note": "From the MedicsBD ambulance list (archived 2021-08-12; the live page had no entries on 2026-11-17). Not yet confirmed by phone."
+      }
+    },
+    {
+      "id": "amb-bd-eye-khulna",
+      "name": {
+        "en": "Bangladesh Eye Hospital, Khulna",
+        "bn": "বাংলাদেশ আই হাসপাতাল, খুলনা"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01799209075",
+      "otherPhones": [],
+      "divisionId": "khulna",
+      "districtId": "khulna",
+      "address": {
+        "en": "9/B Majid Sarani, Shibbari, Khulna",
+        "bn": "৯/বি মজিদ সরণি, শিববাড়ি, খুলনা"
+      },
+      "verification": {
+        "status": "verified",
+        "sourceName": "Bangladesh Eye Hospital — branches",
+        "sourceUrl": "https://bdeyehospital.com/",
+        "note": "Hospital website lists 01799-209075 for the Khulna branch, 9/B Majid Sarani (checked 2026-11-24). Ask whether an ambulance is free.",
+        "checkedOn": "2026-11-24"
+      }
+    },
+    {
+      "id": "amb-gazi-medical",
+      "name": {
+        "en": "Gazi Medical College Hospital",
+        "bn": "গাজী মেডিকেল কলেজ হাসপাতাল"
+      },
+      "providerType": "hospital",
+      "description": {
+        "en": "Private or hospital ambulance. Ask the fare before it comes. In a life-threatening emergency call 999 first.",
+        "bn": "বেসরকারি বা হাসপাতালের অ্যাম্বুলেন্স। আসার আগে ভাড়া জেনে নিন। জীবন-সংকটে আগে ৯৯৯-এ কল করুন।"
+      },
+      "phone": "01407031030",
+      "altPhone": "01407031031",
+      "otherPhones": [
+        "01405100100"
+      ],
+      "divisionId": "khulna",
+      "districtId": "khulna",
+      "address": {
+        "en": "19-21 Majid Sarani, Sonadanga, Khulna",
+        "bn": "১৯-২১ মজিদ সরণি, সোনাডাঙ্গা, খুলনা"
+      },
+      "verification": {
+        "status": "verified",
+        "sourceName": "Gazi Medical College — Contact",
+        "sourceUrl": "https://gmc.edu.bd/contact",
+        "note": "College website, \"Call for Emergency Hospital Services\": ambulance 01407-031030/31, hot line 01405-100100 (checked 2026-11-24). The 2021 number 01779-656722 was replaced.",
+        "checkedOn": "2026-11-24"
+      }
+    }
+  ]
+}

@@ -85,6 +85,7 @@ class ContentSync {
         'emergency_numbers': 'numbers', 'guides': 'guides', 'hospitals': 'hospitals',
         'pharmacies': 'pharmacies', 'announcements': 'announcements', 'police_stations': 'policeStations',
         'fire_stations': 'fireStations', 'medicines': 'medicines', 'pharmacy_hides': 'pharmacyHides',
+        'ambulances': 'ambulances',
       };
       // Lists newer websites publish; an older website has no chunk for
       // them, and the phone keeps its copy.
@@ -135,6 +136,10 @@ class ContentSync {
         // empty on purpose (every change undone).
         if (hasChunk('medicines')) published('medicines') else Future.value(const <Map<String, dynamic>>[]),
         if (hasChunk('pharmacy_hides')) published('pharmacy_hides') else Future.value(const <Map<String, dynamic>>[]),
+        // Ambulance providers (own list since 2026-12). May be empty on
+        // purpose (every provider unpublished); a website without the list
+        // leaves the phone's copy as it is.
+        if (hasChunk('ambulances')) published('ambulances') else Future.value(const <Map<String, dynamic>>[]),
       ]);
       final data = <String, dynamic>{
         'version': version,
@@ -149,7 +154,17 @@ class ContentSync {
         'fireStations': lists[6].isNotEmpty ? lists[6] : (old?['fireStations'] ?? const []),
         'medicines': hasChunk('medicines') ? lists[7] : (old?['medicines'] ?? const []),
         'pharmacyHides': hasChunk('pharmacy_hides') ? lists[8] : (old?['pharmacyHides'] ?? const []),
+        if (hasChunk('ambulances'))
+          'ambulances': lists[9]
+        else if (old?['ambulances'] is List)
+          'ambulances': old!['ambulances'],
       };
+      // A website without the Ambulance list: keep the stamp of the phone's
+      // copy, so that copy is still recognised as downloaded.
+      final newStamps = data['stamps'] as Map;
+      if (!hasChunk('ambulances') && oldStamps['ambulances'] != null && newStamps['ambulances'] == null) {
+        data['stamps'] = {...newStamps, 'ambulances': oldStamps['ambulances']};
+      }
       // Safety guard: never replace a working copy with one that has no
       // emergency numbers (a mistake on the website must not blank 999).
       if ((data['numbers'] as List).isEmpty) {

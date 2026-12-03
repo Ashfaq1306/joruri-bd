@@ -5,8 +5,8 @@ import 'package:joruri_design_system/joruri_design_system.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:joruri_bd/app/providers.dart';
-import 'package:joruri_bd/core/config/app_config.dart';
 import 'package:joruri_bd/core/utils/digits.dart';
+import 'package:joruri_bd/core/widgets/call_999_banner.dart';
 import 'package:joruri_bd/core/widgets/glass_app_bar.dart';
 import 'package:joruri_bd/core/widgets/location_filter.dart';
 import 'package:joruri_bd/core/widgets/place_widgets.dart';
@@ -54,7 +54,7 @@ class _StationsScreenState extends ConsumerState<StationsScreen> {
     final header = <Widget>[
       Padding(
         padding: const EdgeInsets.fromLTRB(JSpace.md, JSpace.md, JSpace.md, 0),
-        child: _Call999Banner(text: fire ? s.fireNumberTip : s.policeNumberTip),
+        child: Call999Banner(text: fire ? s.fireNumberTip : s.policeNumberTip),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(JSpace.md, JSpace.md, JSpace.md, 0),
@@ -127,32 +127,6 @@ class _StationsScreenState extends ConsumerState<StationsScreen> {
     return Scaffold(
       appBar: GlassAppBar(title: Text(fire ? s.fireStations : s.policeStations)),
       body: Column(children: [...header, Expanded(child: results)]),
-    );
-  }
-}
-
-class _Call999Banner extends ConsumerWidget {
-  const _Call999Banner({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: JColors.sos.withAlpha(24), borderRadius: BorderRadius.circular(16)),
-      child: Row(
-        children: [
-          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
-          const SizedBox(width: JSpace.sm),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: JColors.sos, foregroundColor: Colors.white),
-            onPressed: () => ref.read(phoneServiceProvider).dial(AppConfig.nationalEmergencyNumber),
-            icon: const Icon(Icons.call),
-            label: Text(localizedDigits('999', context.s.languageCode)),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -14,7 +14,6 @@ import 'package:joruri_bd/core/connectivity/network_status.dart';
 import 'package:joruri_bd/core/firebase/firebase_ready.dart';
 import 'package:joruri_bd/features/contacts/presentation/contacts_controller.dart';
 import 'package:joruri_bd/features/directory/data/content_repository.dart';
-import 'package:joruri_bd/features/directory/presentation/numbers_screen.dart';
 import 'package:joruri_bd/features/profile/data/profile_sync.dart';
 import 'package:joruri_bd/features/profile/domain/user_profile.dart';
 import 'package:joruri_bd/features/profile/presentation/profile_controller.dart';
@@ -150,53 +149,5 @@ void main() {
     expect(sync.pulls, 1);
   });
 
-  testWidgets('ambulance services are grouped by city, my district first', (tester) async {
-    _bigScreen(tester);
-    await tester.pumpWidget(await _app(const NumbersScreen(category: NumberCategory.ambulance), homeDistrict: 'khulna'));
-    await tester.pumpAndSettle();
-    expect(find.text('National Emergency Service'), findsOneWidget);
-    expect(find.text('Ambulance services by city'), findsOneWidget);
-    expect(find.text('your district'), findsOneWidget);
-    // Khulna (my district) comes before Dhaka.
-    final khulna = tester.getTopLeft(find.text('Khulna').first).dy;
-    final dhaka = tester.getTopLeft(find.text('Dhaka').first).dy;
-    expect(khulna, lessThan(dhaka));
-    expect(find.text('Gazi Medical College Hospital'), findsOneWidget);
-    expect(find.text('Other numbers'), findsWidgets);
-  });
-
-  testWidgets('the list of all numbers links to ambulances instead of listing them', (tester) async {
-    _bigScreen(tester);
-    await tester.pumpWidget(await _app(const NumbersScreen(category: null)));
-    await tester.pumpAndSettle();
-    expect(find.text('Ambulance services by city'), findsOneWidget);
-    expect(find.text('Labaid Hospital'), findsNothing);
-  });
-
-  test('bundled ambulance numbers: local, mobile numbers or hotlines, verified only with a source', () {
-    final ambulances = _bundledNumbers().where((n) => n.isLocal).toList();
-    expect(ambulances.length, greaterThanOrEqualTo(30));
-    for (final a in ambulances) {
-      expect(a.category, NumberCategory.ambulance);
-      expect(BdLocations.district(a.districtId!), isNotNull, reason: a.id);
-      expect(a.number, matches(RegExp(r'^01[3-9]\d{8}$')), reason: a.id);
-      for (final n in a.otherNumbers) {
-        expect(n, matches(RegExp(r'^(01[3-9]\d{8}|10\d{3})$')), reason: a.id);
-      }
-      if (a.verification.isVerified) {
-        expect(a.verification.sourceUrl, startsWith('https://'), reason: a.id);
-        expect(a.verification.checkedOn, isNotNull, reason: a.id);
-      }
-    }
-    final verified = ambulances.where((a) => a.verification.isVerified).map((a) => a.id).toSet();
-    expect(verified, containsAll(['amb-evercare-dhaka', 'amb-evercare-ctg', 'amb-gazi-medical']));
-    expect(ambulances.where((a) => !a.verification.isVerified), isNotEmpty);
-    // "Whole country" saved by the admin website is not a district.
-    final national = EmergencyNumber.fromJson({
-      'id': 'x', 'number': '999', 'category': 'national', 'districtId': '',
-      'name': {'en': 'a', 'bn': 'a'}, 'description': {'en': '', 'bn': ''}, 'address': {'en': '', 'bn': ''},
-    });
-    expect(national.isLocal, isFalse);
-    expect(national.address, isNull);
-  });
+  // Ambulance providers and the Emergency/Ambulance separation: ambulance_screen_test.dart.
 }

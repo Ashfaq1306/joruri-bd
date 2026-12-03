@@ -81,6 +81,19 @@ service cloud.firestore {
       allow read: if resource.data.published == true || isAdmin();
       allow write: if isAdmin();
     }
+    // Ambulance providers and their booking numbers (since 2026-12; the
+    // government hotlines stay in emergency_numbers). Phones read only
+    // published providers; admins write, and every record must keep the
+    // shape the app reads (a name, a dialable number, a publication flag).
+    match /ambulances/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() && validAmbulance(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    // Admins' private notes about a provider: never readable by phones.
+    match /ambulance_notes/{id} {
+      allow read, write: if isAdmin();
+    }
 
     // Packed copies of the published lists (built by the admin website),
     // so a phone downloads everything with a few reads.
@@ -135,6 +148,15 @@ service cloud.firestore {
       // and everything saved with it, also a listing an admin had hidden;
       // the account itself is deleted too, so it cannot come back).
       allow delete: if isAdmin() || (signedIn() && id == request.auth.uid);
+    }
+
+    function validAmbulance(d) {
+      return d.published is bool
+        && d.name is map && (shortString(d.name.get('en', ''), 200) && shortString(d.name.get('bn', ''), 200))
+        && (d.name.get('en', '').size() > 0 || d.name.get('bn', '').size() > 0)
+        && d.phone is string && d.phone.matches('^(01[3-9][0-9]{8}|[1-9][0-9]{2,4}|0[2-9][0-9]{6,9})$')
+        && (!('verification' in d) || (d.verification is map
+              && d.verification.get('status', 'unverified') in ['verified', 'unverified']));
     }
 
     function validOwnDonorFields(d) {

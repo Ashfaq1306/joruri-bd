@@ -13,6 +13,7 @@ export 'src/blood/donor_search.dart';
 export 'src/geo/bd_district_points.dart';
 export 'src/geo/bd_locations.dart';
 export 'src/localized_text.dart';
+export 'src/models/ambulance_provider.dart';
 export 'src/models/donor.dart';
 export 'src/models/emergency_contact.dart';
 export 'src/models/emergency_number.dart';

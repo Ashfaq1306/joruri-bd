@@ -49,6 +49,42 @@ await t('anon cannot change a medicine', assertFails(setDoc(doc(anon, 'medicines
 await t('stranger cannot change a medicine', assertFails(setDoc(doc(stranger, 'medicines/m1'), { brand: 'X', published: true })));
 await t('editor corrects a medicine price', assertSucceeds(setDoc(doc(editor, 'medicines/m1'), { brand: 'Napa', generic: 'Paracetamol', packs: [{ pack: '10 x 10', price: 1.2 }], replaces: 'k', published: true })));
 await t('anon cannot list donors', assertFails(getDocs(query(collection(anon, 'donors'), where('shareConsent', '==', true), where('hidden', '==', false), limit(10)))));
+// ambulance providers (2026-12)
+await env.withSecurityRulesDisabled(async (c) => {
+  const db = c.firestore();
+  await setDoc(doc(db, 'ambulances/amb-pub'), { name: { en: 'Test Ambulance' }, phone: '01700000001', published: true });
+  await setDoc(doc(db, 'ambulances/amb-draft'), { name: { en: 'Draft Ambulance' }, phone: '01700000002', published: false });
+  await setDoc(doc(db, 'ambulance_notes/amb-pub'), { note: 'private' });
+});
+const amb = (over = {}) => ({ name: { en: 'Test Ambulance', bn: '' }, phone: '01700000003', published: false, verification: { status: 'unverified' }, ...over });
+await t('anon reads published ambulances', assertSucceeds(getDocs(query(collection(anon, 'ambulances'), where('published', '==', true)))));
+await t('anon reads one published ambulance', assertSucceeds(getDoc(doc(anon, 'ambulances/amb-pub'))));
+await t('anon cannot read a draft ambulance', assertFails(getDoc(doc(anon, 'ambulances/amb-draft'))));
+await t('anon cannot list all ambulances', assertFails(getDocs(collection(anon, 'ambulances'))));
+await t('stranger cannot read a draft ambulance', assertFails(getDoc(doc(stranger, 'ambulances/amb-draft'))));
+await t('anon cannot write an ambulance', assertFails(setDoc(doc(anon, 'ambulances/x'), amb())));
+await t('stranger cannot write an ambulance', assertFails(setDoc(doc(stranger, 'ambulances/x'), amb())));
+await t('stranger cannot publish a draft', assertFails(updateDoc(doc(stranger, 'ambulances/amb-draft'), { published: true })));
+await t('stranger cannot delete an ambulance', assertFails(deleteDoc(doc(stranger, 'ambulances/amb-pub'))));
+await t('unverified email cannot write an ambulance', assertFails(setDoc(doc(unverified, 'ambulances/x'), amb())));
+await t('editor adds an ambulance', assertSucceeds(setDoc(doc(editor, 'ambulances/x'), amb())));
+await t('editor adds a hotline-style short number (10678)', assertSucceeds(setDoc(doc(editor, 'ambulances/y'), amb({ phone: '10678' }))));
+await t('editor publishes an ambulance', assertSucceeds(updateDoc(doc(editor, 'ambulances/x'), { published: true })));
+await t('editor reads a draft ambulance', assertSucceeds(getDoc(doc(editor, 'ambulances/amb-draft'))));
+await t('ambulance without a number refused', assertFails(setDoc(doc(editor, 'ambulances/z'), amb({ phone: '' }))));
+await t('ambulance with a bad number refused', assertFails(setDoc(doc(editor, 'ambulances/z'), amb({ phone: '+44 20 7946 0000' }))));
+await t('ambulance without a name refused', assertFails(setDoc(doc(editor, 'ambulances/z'), amb({ name: { en: '', bn: '' } }))));
+await t('ambulance without publication flag refused', assertFails(setDoc(doc(editor, 'ambulances/z'), { name: { en: 'X' }, phone: '01700000004' })));
+await t('ambulance with unknown verification status refused', assertFails(setDoc(doc(editor, 'ambulances/z'), amb({ verification: { status: 'approved' } }))));
+await t('editor deletes an ambulance', assertSucceeds(deleteDoc(doc(editor, 'ambulances/y'))));
+await t('anon cannot read admin notes', assertFails(getDoc(doc(anon, 'ambulance_notes/amb-pub'))));
+await t('stranger cannot read admin notes', assertFails(getDoc(doc(stranger, 'ambulance_notes/amb-pub'))));
+await t('stranger cannot write admin notes', assertFails(setDoc(doc(stranger, 'ambulance_notes/amb-pub'), { note: 'x' })));
+await t('editor reads and writes admin notes', assertSucceeds(setDoc(doc(editor, 'ambulance_notes/amb-pub'), { note: 'Called 2026-12-03' })));
+await t('editor deletes admin notes', assertSucceeds(deleteDoc(doc(editor, 'ambulance_notes/amb-pub'))));
+// emergency hotlines unchanged
+await t('anon reads published emergency numbers', assertSucceeds(getDocs(query(collection(anon, 'emergency_numbers'), where('published', '==', true)))));
+await t('editor writes an emergency hotline', assertSucceeds(setDoc(doc(editor, 'emergency_numbers/bd-102'), { number: '102', published: true })));
 // admin checks
 await t('owner (mixed-case email) reads own admin entry', assertSucceeds(getDoc(doc(owner, 'admins/owner@gmail.com'))));
 await t('stranger can check own (missing) admin entry', assertSucceeds(getDoc(doc(stranger, 'admins/x@gmail.com'))));
@@ -92,4 +128,4 @@ await t('owner deletes profile', assertSucceeds(deleteDoc(doc(stranger, 'users/u
 await env.cleanup();
 for (const r of results) console.log(r.join('  '));
 console.log(results.filter((r) => r[0] === 'FAIL').length ? 'SOME FAILED' : `ALL ${results.length} PASSED`);
-process.exit(0);
+process.exit(results.some((r) => r[0] === 'FAIL') ? 1 : 0);

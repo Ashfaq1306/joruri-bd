@@ -78,6 +78,10 @@ td.actions{white-space:nowrap;text-align:right}td.actions button{margin-left:6px
 .toast{position:fixed;right:20px;bottom:20px;background:#13261f;color:#fff;padding:12px 16px;border-radius:12px;z-index:20;box-shadow:var(--shadow);max-width:min(420px,calc(100vw - 40px))}.toast.bad{background:var(--red)}
 code{background:color-mix(in srgb,var(--line) 60%,transparent);padding:2px 6px;border-radius:6px}
 .scrim{display:none}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}.filters select{width:auto;max-width:240px;padding:6px 10px}
+.card.warnbox{border-color:color-mix(in srgb,var(--amber) 55%,var(--line));background:color-mix(in srgb,var(--amber) 8%,var(--card))}
+table.details th{width:34%;position:static;background:none;color:var(--muted)}table.details{font-size:14.5px}
+button:focus-visible,.navbtn:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:2px}
 @media (max-width:860px){
   .layout{grid-template-columns:1fr}
   .side{position:fixed;inset:0 auto 0 0;width:270px;z-index:30;transform:translateX(-100%);transition:transform .2s}
@@ -93,6 +97,7 @@ code{background:color-mix(in srgb,var(--line) 60%,transparent);padding:2px 6px;b
 <body>
 <div id="app"></div>
 <script type="module" src="backend-firebase.js"></script>
+<script src="ambulance-core.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

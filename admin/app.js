@@ -10,11 +10,18 @@ const NUMBER_CATEGORIES = ['national', 'police', 'fire', 'ambulance', 'health', 
 const GUIDE_ICONS = ['heart', 'stroke', 'unconscious', 'choking', 'bleeding', 'burn', 'fracture', 'electric', 'drowning', 'snake',
   'animal', 'poison', 'seizure', 'road', 'fire', 'gas', 'collapse', 'flood', 'cyclone', 'earthquake', 'lightning', 'landslide', 'storm', 'heat', 'cold'];
 // Collections the phones download (each save raises meta/content.version).
-const CONTENT = ['emergency_numbers', 'guides', 'hospitals', 'pharmacies', 'medicines', 'police_stations', 'fire_stations', 'announcements'];
+const CONTENT = ['emergency_numbers', 'ambulances', 'guides', 'hospitals', 'pharmacies', 'medicines', 'police_stations', 'fire_stations', 'announcements'];
+// Shared rules for the Ambulance section (admin/ambulance-core.js, loaded first).
+const AC = window.AmbulanceCore;
+const PROVIDER_LABEL = Object.fromEntries(AC.PROVIDER_TYPES);
+// Admin-only notes about an ambulance provider. Kept out of the provider
+// record because published records can be read by anyone.
+const AMBULANCE_NOTES = 'ambulance_notes';
 const ICONS = {
   alerts: 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z',
   dashboard: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
   announcements: 'M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z',
+  ambulances: 'M17 5H3c-1.1 0-2 .89-2 2v9h2c0 1.65 1.34 3 3 3s3-1.35 3-3h5.5c0 1.65 1.34 3 3 3s3-1.35 3-3H23v-5l-6-6zM3 11V7h4v4H3zm3 6.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM13 11H9V7h4v4zm5 6.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM15 11V7h1l4 4h-5z',
   emergency_numbers: 'M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z',
   hospitals: 'M19 3H5c-1.1 0-1.99.9-1.99 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 11h-4v4h-4v-4H6v-4h4V6h4v4h4v4z',
   pharmacies: 'M21 5h-2.64l1.14-3.14L17.15 1l-1.46 4H3v2l2 6-2 6v2h18v-2l-2-6 2-6V5zm-5 9h-3v3h-2v-3H8v-2h3V9h2v3h3v2z',
@@ -78,6 +85,7 @@ function findDistrict(input) {
 }
 const yes = (v) => ['yes', 'y', 'true', '1', 'হ্যাঁ', 'হা'].includes(String(v || '').trim().toLowerCase());
 const districtName = (id) => (LOC.districts.find((d) => d.id === id) || {}).en || id || '';
+const divisionName = (id) => (LOC.divisions.find((d) => d.id === id) || {}).en || id || '';
 
 const LEVELS = { info: 'Info (green)', warning: 'Warning (amber)', urgent: 'Urgent (red, cannot be closed)' };
 const isExpired = (d) => !!d.endsAt && d.endsAt < today();
@@ -86,24 +94,86 @@ const isExpired = (d) => !!d.endsAt && d.endsAt < today();
 const bi = (k, label, multi) => ({ k, label, type: multi ? 'bi-multi' : 'bi' });
 const SCHEMAS = {
   emergency_numbers: {
-    title: 'Emergency numbers', idFrom: (d) => 'bd-' + slug(d.number),
-    columns: [['Number', (d) => d.number], ['Name', (d) => d.name?.en], ['Category', (d) => d.category],
-      ['District', (d) => d.districtId ? districtName(d.districtId) : 'Whole country'],
-      ['Checked', (d) => d.verification?.status === 'verified' ? '✔ verified' : '⚠ not yet'], ['On phones', (d) => d.published ? 'Yes' : 'Hidden']],
+    title: 'Emergency (government hotlines)', idFrom: (d) => 'bd-' + slug(d.number),
+    intro: 'Government emergency hotlines and official government helplines only: 999, Fire Service 102, 109, 1098, 16263, 1090 and the like. '
+      + 'An ambulance provider\'s own booking number (a hospital, private or non-profit ambulance, or a government ambulance pool) belongs on the Ambulance page, not here. '
+      + '999 stays here even though it can send an ambulance.',
+    view: true, toggle: true,
+    top: () => legacyAmbulanceNotice(),
+    columns: [['Number', (d) => d.number], ['Name', (d) => d.name?.en],
+      ['Type', (d) => AC.isLegacyAmbulance(d) ? '⚠ Ambulance provider (legacy, see Ambulance page)' : d.category],
+      ['Agency', (d) => d.agency?.en || ''],
+      ['Checked', (d) => d.verification?.status === 'verified' ? '✔ verified' : '⚠ not yet'], ['Checked on', (d) => d.verification?.checkedOn || ''],
+      ['On phones', (d) => d.published ? 'Yes' : 'Hidden']],
+    filters: [
+      { k: 'kind', label: 'Records', options: () => [['hotline', 'Government hotlines'], ['legacy', 'Legacy ambulance records']],
+        test: (d, v) => (v === 'legacy') === AC.isLegacyAmbulance(d) },
+      { k: 'category', label: 'Service', options: () => NUMBER_CATEGORIES.map((c) => [c, c]), test: (d, v) => d.category === v },
+      { k: 'agency', label: 'Agency', options: (items) => [...new Set(items.map((d) => d.agency?.en).filter(Boolean))].sort().map((a) => [a, a]),
+        test: (d, v) => d.agency?.en === v },
+      { k: 'verification', label: 'Checked', options: () => [['verified', 'Verified'], ['unverified', 'Not verified']], test: (d, v) => (d.verification?.status || 'unverified') === v },
+      { k: 'published', label: 'On phones', options: () => [['yes', 'Published'], ['no', 'Hidden']], test: (d, v) => !!d.published === (v === 'yes') },
+    ],
+    validate: (d) => validateHotline(d),
+    stripEmpty: ['agency', 'hours'],
     fields: [
-      { k: 'number', label: 'Number to dial', required: true },
-      { k: 'category', label: 'Category', type: 'select', options: NUMBER_CATEGORIES },
-      { k: 'alsoCovers', label: 'Also shown under (comma separated: police, fire, ambulance)', type: 'csv' },
-      bi('name', 'Name'), bi('description', 'Description', true),
-      { k: 'districtId', label: 'District (only for a local service, e.g. an ambulance in one city; empty = whole country)', type: 'district' },
-      bi('address', 'Address (local services)'),
-      { k: 'otherNumbers', label: 'Other numbers (comma separated)', type: 'csv' },
+      { k: 'number', label: 'Hotline number to dial (e.g. 999, 102, 16263)', required: true },
+      { k: 'category', label: 'Service', type: 'select', options: NUMBER_CATEGORIES },
+      { k: 'alsoCovers', label: 'Also shown under (comma separated: police, fire, ambulance). 999 covers all three.', type: 'csv' },
+      bi('name', 'Hotline / service name'), bi('agency', 'Responsible government agency (e.g. Bangladesh Police)'), bi('description', 'Description', true),
+      bi('hours', 'Operating hours (only if verified, e.g. 24 hours)'),
+      { k: 'otherNumbers', label: 'Other numbers of the same hotline (comma separated)', type: 'csv' },
       { k: 'verification.status', label: 'Checked by a person?', type: 'select', options: ['unverified', 'verified'] },
       { k: 'verification.sourceName', label: 'Source name (e.g. Bangladesh Police website)' },
       { k: 'verification.sourceUrl', label: 'Source link' },
-      { k: 'verification.checkedOn', label: 'Checked on', type: 'date' },
+      { k: 'verification.checkedOn', label: 'Last verified on', type: 'date' },
       { k: 'verification.note', label: 'Note' },
       { k: 'published', label: 'Show on phones', type: 'checkbox', default: true },
+    ],
+  },
+  ambulances: {
+    title: 'Ambulance', idFrom: (d) => 'amb-' + (slug(d.name?.en) || d.phone || Date.now().toString(36)),
+    intro: 'Ambulance service providers and their own booking/contact numbers: government ambulance services, hospital ambulances, private and non-profit ambulances. '
+      + 'Government emergency hotlines (999, 102 …) are NOT added here; they stay on the Emergency page. '
+      + 'A new provider starts as a draft: tick "Published" once it is ready. Unverified providers show a "not yet verified" label in the app.',
+    view: true, toggle: true, privateNote: { col: AMBULANCE_NOTES, label: 'Admin notes (only admins see these; never sent to phones)' },
+    top: (items) => ambulanceTop(items),
+    columns: [['Name', (d) => d.name?.en || d.name?.bn], ['Category', (d) => PROVIDER_LABEL[d.providerType] || '—'],
+      ['Number', (d) => AC.phonesOf(d).join(', ')], ['District', (d) => d.districtId ? districtName(d.districtId) : (d.divisionId ? divisionName(d.divisionId) + ' (division)' : '—')],
+      ['Checked', (d) => d.verification?.status === 'verified' ? (AC.needsRecheck(d, today()) ? '✔ verified · ⟳ recheck' : '✔ verified') : '⚠ not yet'],
+      ['Last verified', (d) => d.verification?.checkedOn || ''], ['On phones', (d) => d.published ? 'Published' : 'Draft']],
+    filters: [
+      { k: 'division', label: 'Division', options: () => LOC.divisions.map((d) => [d.id, d.en]), test: (d, v) => d.divisionId === v },
+      { k: 'district', label: 'District', options: (items, f) => LOC.districts.filter((d) => !f.division || d.divisionId === f.division).map((d) => [d.id, d.en]),
+        test: (d, v) => d.districtId === v },
+      { k: 'providerType', label: 'Category', options: () => AC.PROVIDER_TYPES, test: (d, v) => d.providerType === v },
+      { k: 'verification', label: 'Verification', options: () => [['verified', 'Verified'], ['unverified', 'Needs verification'], ['recheck', 'Needs recheck']],
+        test: (d, v) => (v === 'recheck' ? AC.needsRecheck(d, today()) : (d.verification?.status || 'unverified') === v) },
+      { k: 'published', label: 'Publication', options: () => [['yes', 'Published'], ['no', 'Draft']], test: (d, v) => !!d.published === (v === 'yes') },
+    ],
+    validate: (d) => validateAmbulance(d),
+    beforeSave: (d) => { const dist = LOC.districts.find((x) => x.id === d.districtId); if (dist) d.divisionId = dist.divisionId; },
+    stripEmpty: ['description', 'address', 'coverage', 'hours'],
+    fields: [
+      bi('name', 'Ambulance service / provider name *'),
+      { k: 'providerType', label: 'Provider category', type: 'select', options: [['', '— not known —'], ...AC.PROVIDER_TYPES] },
+      { k: 'ambulanceTypes', label: 'Ambulance types, if known (comma separated, e.g. AC, Non-AC, ICU, Freezer)', type: 'csv' },
+      bi('description', 'Service description', true),
+      { k: 'phone', label: 'Primary ambulance booking/contact number', type: 'dial', required: true },
+      { k: 'altPhone', label: 'Alternative contact number', type: 'dial' },
+      { k: 'otherPhones', label: 'Additional numbers, if needed (comma separated)', type: 'dial-csv' },
+      { k: 'divisionId', label: 'Division (set automatically from the district)', type: 'division' },
+      { k: 'districtId', label: 'District (empty for a provider that serves a whole division or the country)', type: 'district' },
+      { k: 'upazila', label: 'Upazila / thana' }, { k: 'area', label: 'Area / locality' },
+      bi('address', 'Full address'), bi('coverage', 'Service coverage area (e.g. Dhaka city, all of Khulna division)'),
+      bi('hours', 'Operating hours (only if known)'),
+      { k: 'open24h', label: 'Open 24 hours (only if confirmed)', type: 'checkbox' },
+      { k: 'verification.sourceName', label: 'Source name (e.g. hospital website, phone call on 2026-12-03)' },
+      { k: 'verification.sourceUrl', label: 'Source link / reference' },
+      { k: 'verification.checkedOn', label: 'Last verified on', type: 'date' },
+      { k: 'verification.status', label: 'Verification status', type: 'select', options: [['unverified', 'Not verified yet'], ['verified', 'Verified (confirmed by a person, with a source and date)']] },
+      { k: 'verification.note', label: 'How it was verified (shown with the source)' },
+      { k: 'published', label: 'Published (show on phones). Leave unticked to keep it as a draft.', type: 'checkbox', default: false },
     ],
   },
   hospitals: {
@@ -279,7 +349,7 @@ const SCHEMAS = {
 
 /* ---------- state ---------- */
 const B = () => window.JoruriBackend;
-const state = { user: null, role: null, view: (location.hash || '#dashboard').slice(1), data: {}, search: '' };
+const state = { user: null, role: null, view: (location.hash || '#dashboard').slice(1), data: {}, search: '', filters: {} };
 const isOwner = () => state.role === 'owner';
 
 async function load(col, force) {
@@ -287,8 +357,17 @@ async function load(col, force) {
   state.data[col] = await B().list(col);
   return state.data[col];
 }
+/** The ambulances list, or null when the database refuses it (rules for the
+ * new collection not deployed yet). Callers then behave as before the split. */
+async function loadAmbulancesSafe(force) {
+  try { return await load('ambulances', force); }
+  catch (e) { console.warn('ambulances not readable (deploy firebase/firestore.rules?)', e); return null; }
+}
 async function afterContentChange(action, col, id, summary) {
-  if (CONTENT.includes(col)) await publishContent(false, [col]);
+  // Older apps read ambulance providers from the Emergency list, so a change
+  // on the Ambulance page also rebuilds that list (AC.emergencySnapshot).
+  if (col === 'ambulances') await publishContent(false, ['ambulances', 'emergency_numbers']);
+  else if (CONTENT.includes(col)) await publishContent(false, [col]);
   await B().audit({ action, collection: col, docId: id || '', summary: summary || '' });
 }
 /** 999 first, then by category, short codes before full numbers (apps up to 1.2.0 show this order as is). */
@@ -300,6 +379,17 @@ function sortNumbers(list) {
 async function publishContent(fresh, cols = CONTENT) {
   const lists = {};
   for (const col of cols) {
+    if (col === 'ambulances') {
+      const all = await loadAmbulancesSafe(fresh);
+      // Not readable, or nothing on the Ambulance page yet and never
+      // published: phones keep using the ambulance records of the Emergency
+      // list. Publishing an empty Ambulance list now would empty the app's
+      // Ambulance screen before the legacy records are copied.
+      if (all === null) continue;
+      if (!all.length && !(await B().getMeta('content')).chunks?.ambulances) continue;
+      lists.ambulances = all.filter((x) => x.published);
+      continue;
+    }
     const all = await load(col, fresh);
     lists[col] = all.filter((x) => x.published);
     // A hidden correction of a built-in medicine is sent as "hide that DGDA row".
@@ -307,14 +397,106 @@ async function publishContent(fresh, cols = CONTENT) {
     // A hidden pharmacy with a licence hides the DGDA register shop too (own list: older apps ignore it).
     if (col === 'pharmacies') lists.pharmacy_hides = all.filter((x) => !x.published && x.licence).map((x) => ({ id: x.id, licence: x.licence, districtId: x.districtId }));
   }
-  if (lists.emergency_numbers) lists.emergency_numbers = sortNumbers(lists.emergency_numbers);
+  if (lists.emergency_numbers) {
+    // Government hotlines, plus the published ambulance providers in the old
+    // shape for apps up to 1.10 (newer apps leave those out of Emergency).
+    lists.emergency_numbers = sortNumbers(AC.emergencySnapshot(lists.emergency_numbers, (await loadAmbulancesSafe(fresh)) || []));
+  }
   await B().publishSnapshots(lists);
+}
+
+/* ---------- Emergency ↔ Ambulance ---------- */
+async function validateHotline(d) {
+  const problems = [];
+  const dial = AC.normDial(d.number);
+  if (!dial) problems.push('Hotline number: not a valid number to dial.');
+  const others = (await load('emergency_numbers')).filter((n) => n.id !== d.id && !AC.isLegacyAmbulance(n));
+  const same = others.find((n) => AC.normDial(n.number) === dial);
+  if (dial && same) problems.push(`${dial} is already on this page ("${same.name?.en || same.id}"). Edit that record instead of adding a duplicate.`);
+  const amb = (await loadAmbulancesSafe()) || [];
+  const provider = amb.find((a) => AC.phonesOf(a).includes(dial));
+  if (dial && provider) problems.push(`${dial} is the booking number of the ambulance provider "${provider.name?.en || provider.id}". Ambulance provider numbers stay on the Ambulance page.`);
+  const v = d.verification || {};
+  if (v.sourceUrl && !/^https?:\/\/\S+$/i.test(v.sourceUrl)) problems.push('Source link must start with http:// or https://');
+  if (v.status === 'verified' && !v.sourceName && !v.sourceUrl) problems.push('A verified hotline needs a source (name or link).');
+  if (v.status === 'verified' && !v.checkedOn) problems.push('A verified hotline needs the date it was last verified.');
+  return problems;
+}
+async function validateAmbulance(d) {
+  const amb = (await loadAmbulancesSafe()) || [];
+  return AC.validate(d, amb, await load('emergency_numbers'), LOC.districts);
+}
+/** On the Emergency page: legacy ambulance records still stored here. */
+async function legacyAmbulanceNotice() {
+  const numbers = await load('emergency_numbers');
+  const legacy = numbers.filter(AC.isLegacyAmbulance);
+  if (!legacy.length) return null;
+  const amb = await loadAmbulancesSafe();
+  const pending = amb ? AC.pendingMigration(numbers, amb).length : legacy.length;
+  return h('div', { class: 'card warnbox' },
+    h('b', {}, `${legacy.length} ambulance provider record(s) are still stored here from before the Ambulance page existed.`),
+    h('p', {}, pending
+      ? `${pending} of them are not on the Ambulance page yet. Open Ambulance → "Copy legacy records" to copy them (nothing is deleted). Until then the app shows them on its Ambulance screen, never among the government hotlines.`
+      : 'All of them are already on the Ambulance page; edit them there. These copies are kept for now and are never shown twice (see firebase/MIGRATION-ambulances.md before removing them).'),
+    h('button', { class: 'link', onclick: () => { state.filters.emergency_numbers = { kind: 'legacy' }; render(); } }, 'Show these records'));
+}
+/** Top of the Ambulance page: statistics and the copy of legacy records. */
+async function ambulanceTop(items) {
+  const st = AC.stats(items, today());
+  const stat = (label, n, patch) => h('button', { class: 'stat', onclick: () => { state.filters.ambulances = { ...patch }; render(); } }, h('b', {}, n), h('span', {}, label));
+  const numbers = await load('emergency_numbers');
+  const pending = AC.pendingMigration(numbers, items);
+  return h('div', {},
+    h('div', { class: 'stats' },
+      stat('Total providers', st.total, {}), stat('Published', st.published, { published: 'yes' }), stat('Drafts', st.drafts, { published: 'no' }),
+      stat('Verified', st.verified, { verification: 'verified' }), stat('Need verification', st.unverified, { verification: 'unverified' }),
+      stat('Need rechecking', st.recheck, { verification: 'recheck' })),
+    h('p', { class: 'hint' }, `"Need rechecking" = verified more than ${AC.RECHECK_AFTER_DAYS} days ago, or verified without a date.`),
+    pending.length ? migrationCard(pending) : null);
+}
+function migrationCard(pending) {
+  return h('div', { class: 'card warnbox' },
+    h('h3', {}, `Copy legacy records: ${pending.length} ambulance provider(s) are still in the Emergency list`),
+    h('p', {}, 'Before the Ambulance page existed, ambulance providers were stored with the emergency numbers. Copy them here to manage them on this page. '
+      + 'Copying keeps every number, source, verification and publication status, never deletes the originals, and never creates duplicates (records already here, by id or number, are skipped). '
+      + 'Phones keep showing each provider once.'),
+    h('button', { class: 'primary', onclick: () => openMigration(pending) }, 'Review and copy…'));
+}
+function openMigration(pending) {
+  const rows = pending.map((n) => ({ n, a: AC.fromLegacy(n, LOC.districts) }));
+  const box = h('div', { class: 'editor' },
+    h('h2', {}, `Copy ${rows.length} legacy record(s) to Ambulance`),
+    h('p', { class: 'hint' }, 'Check the proposed category of each provider (from its name: hospital, clinic → Hospital-based; ambulance company → Private; otherwise Other). You can change it after copying.'),
+    h('div', { class: 'tablewrap' }, h('table', {},
+      h('thead', {}, h('tr', {}, ['Name', 'Numbers', 'District', 'Proposed category', 'Checked', 'On phones'].map((x) => h('th', {}, x)))),
+      h('tbody', {}, rows.map(({ a }) => h('tr', {}, h('td', {}, a.name.en || a.name.bn), h('td', {}, AC.phonesOf(a).join(', ')), h('td', {}, districtName(a.districtId)),
+        h('td', {}, PROVIDER_LABEL[a.providerType]), h('td', {}, a.verification?.status === 'verified' ? '✔ ' + (a.verification.checkedOn || '') : '⚠ not yet'),
+        h('td', {}, a.published ? 'Published' : 'Hidden')))))),
+    h('div', { class: 'row' },
+      h('button', { type: 'button', onclick: () => dialog.remove() }, 'Cancel'),
+      h('button', { class: 'primary', id: 'doMigrate', onclick: run }, `Copy ${rows.length} record(s)`)));
+  const dialog = h('div', { class: 'overlay', onmousedown: (e) => { if (e.target === dialog) dialog.remove(); } }, box);
+  async function run() {
+    if (!confirm(`Copy ${rows.length} record(s) from Emergency to Ambulance? The originals stay where they are.`)) return;
+    const btn = box.querySelector('#doMigrate'); btn.disabled = true; btn.textContent = 'Copying…';
+    try {
+      // Read both lists again from the server so nothing is copied twice.
+      const amb = (await loadAmbulancesSafe(true));
+      if (amb === null) throw new Error('The database refused the Ambulance list. Deploy firebase/firestore.rules first (firebase/MIGRATION-ambulances.md).');
+      const todo = AC.pendingMigration(await load('emergency_numbers', true), amb).map((n) => ({ ...AC.fromLegacy(n, LOC.districts), updatedAt: new Date().toISOString() }));
+      if (todo.length) await B().batchSet('ambulances', todo);
+      state.data.ambulances = [...amb, ...todo];
+      await afterContentChange('migrate', 'ambulances', '', `${todo.length} copied from emergency_numbers (originals kept)`);
+      dialog.remove(); toast(`${todo.length} record(s) copied. Phones will update automatically.`); render();
+    } catch (err) { console.error(err); toast('Could not copy: ' + (err.message || err), true); btn.disabled = false; btn.textContent = `Copy ${rows.length} record(s)`; }
+  }
+  document.body.append(dialog);
 }
 
 /* ---------- screens ---------- */
 const NAV = [
   ['', 'Overview'], ['dashboard', 'Dashboard'], ['alerts', 'Disaster alerts'], ['announcements', 'Announcements'], ['app', 'App & updates'],
-  ['', 'Content on phones'], ['emergency_numbers', 'Emergency numbers'], ['hospitals', 'Hospitals & tests'],
+  ['', 'Content on phones'], ['emergency_numbers', 'Emergency (hotlines)'], ['ambulances', 'Ambulance'], ['hospitals', 'Hospitals & tests'],
   ['pharmacies', 'Pharmacies'], ['medicines', 'Medicines & prices'], ['police_stations', 'Police stations'], ['fire_stations', 'Fire stations'], ['guides', 'Guides'],
   ['', 'People'], ['donors', 'Blood donors'], ['admins', 'Admins'],
   ['', 'Tools'], ['import', 'Import & backup'], ['audit', 'Activity log'],
@@ -367,7 +549,9 @@ async function render() {
     root.replaceChildren(shell(content));
   } catch (e) {
     console.error(e);
-    root.replaceChildren(shell(h('div', { class: 'card bad' }, 'Could not load: ' + (e.message || e))));
+    const denied = /permission/i.test(String(e.message || e));
+    root.replaceChildren(shell(h('div', { class: 'card bad' }, 'Could not load: ' + (e.message || e),
+      denied ? h('p', {}, 'The database refused this page. If it is new (e.g. Ambulance), the security rules in firebase/firestore.rules must be deployed first: see firebase/MIGRATION-ambulances.md.') : null)));
   }
 }
 
@@ -427,13 +611,16 @@ function accessCheckFailedScreen() {
 
 async function dashboard() {
   // Big lists are only counted on the server; small ones are read.
-  const [meta, appMeta, numbers, guides, notices, nHosp, nGovHosp, nPharm, nPharm24, nDonors, nAppDonors, nPolice, nFire, nFireCheck, nMed, latestRelease] = await Promise.all([
-    B().getMeta('content'), B().getMeta('app'), load('emergency_numbers'), load('guides'), load('announcements'),
+  const [meta, appMeta, allNumbers, ambulances, guides, notices, nHosp, nGovHosp, nPharm, nPharm24, nDonors, nAppDonors, nPolice, nFire, nFireCheck, nMed, latestRelease] = await Promise.all([
+    B().getMeta('content'), B().getMeta('app'), load('emergency_numbers'), loadAmbulancesSafe(), load('guides'), load('announcements'),
     B().count('hospitals'), B().count('hospitals', 'government', true), B().count('pharmacies'), B().count('pharmacies', 'open24h', true),
     B().count('donors'), B().count('donors', 'source', 'app'), B().count('police_stations'),
     B().count('fire_stations'), B().count('fire_stations', 'phone', ''), B().count('medicines'), latestGithubRelease()]);
   const stat = (label, n, view, sub) => h('button', { class: 'stat', onclick: () => go(view) }, icon(view), h('b', {}, n), h('span', {}, label), sub ? h('small', {}, sub) : null);
+  const numbers = allNumbers.filter((n) => !AC.isLegacyAmbulance(n)); // government hotlines
   const unverified = numbers.filter((n) => n.verification?.status !== 'verified').length;
+  const amb = ambulances ? AC.stats(ambulances, today()) : null;
+  const pendingAmb = ambulances ? AC.pendingMigration(allNumbers, ambulances).length : allNumbers.filter(AC.isLegacyAmbulance).length;
   const empty = guides.filter((g) => !(g.doNow?.en || []).length && !(g.doNow?.bn || []).length).length;
   const liveNotices = notices.filter((n) => n.published && !isExpired(n)).length;
   const todo = [
@@ -441,7 +628,11 @@ async function dashboard() {
     nPharm === 0 && ['pharmacies', 'The app has 117,274 licensed pharmacies from the DGDA register built in. On Pharmacies, find a shop to add its phone number, mark it open 24 hours or hide it.'],
     nDonors === 0 && ['donors', 'No blood donors yet. Add donors who agreed to share their number, or import the spreadsheet.'],
     empty && ['guides', `${empty} guide(s) have no steps yet; the app shows them as "being written".`],
-    unverified && ['emergency_numbers', `${unverified} emergency number(s) are not marked as checked; the app shows a "not yet verified" label.`],
+    unverified && ['emergency_numbers', `${unverified} government hotline(s) are not marked as checked; the app shows a "not yet verified" label.`],
+    ambulances === null && ['ambulances', 'The Ambulance list cannot be read: deploy firebase/firestore.rules (see firebase/MIGRATION-ambulances.md). Until then the app keeps using the ambulance records of the Emergency list.'],
+    pendingAmb > 0 && ['ambulances', `${pendingAmb} ambulance provider(s) are still stored in the Emergency list. Open Ambulance and use "Copy legacy records".`],
+    amb && amb.unverified > 0 && ['ambulances', `${amb.unverified} ambulance provider(s) need verification (call them, then record the source and date).`],
+    amb && amb.recheck > 0 && ['ambulances', `${amb.recheck} verified ambulance provider(s) need rechecking (last checked more than ${AC.RECHECK_AFTER_DAYS} days ago).`],
     !appMeta.latestVersionCode && ['app', 'No app release is published yet, so phones are not told about updates.'],
     // Happened with 1.2.0: released on GitHub, but phones were never told.
     latestRelease && appMeta.latestVersionCode && latestRelease.code > appMeta.latestVersionCode && ['app', `Version ${latestRelease.name} (build ${latestRelease.code}) is on GitHub, but phones are still told ${appMeta.latestVersionName || ''} (build ${appMeta.latestVersionCode}) is the newest. Open App & updates, press "Use latest release", then Save.`],
@@ -454,7 +645,8 @@ async function dashboard() {
       h('button', { class: 'primary', onclick: pushNow, title: 'Makes every phone re-download the content now' }, '⟳ Send content to phones now')),
     h('div', { class: 'stats' },
       stat('Announcements', liveNotices, 'announcements', `${notices.length} total`),
-      stat('Emergency numbers', numbers.length, 'emergency_numbers', unverified ? `${unverified} not checked yet` : 'all checked'),
+      stat('Emergency hotlines', numbers.length, 'emergency_numbers', unverified ? `${unverified} not checked yet` : 'all checked'),
+      stat('Ambulance providers', amb ? amb.total : '—', 'ambulances', amb ? `${amb.published} published · ${amb.unverified} to verify` : 'not readable yet'),
       stat('Hospitals', nHosp, 'hospitals', `${nGovHosp} government`),
       stat('Pharmacies', '117,274', 'pharmacies', `DGDA register · ${nPharm} changed or added by you · ${nPharm24} open 24 h`),
       stat('Medicines & prices', '38,834', 'medicines', `DGDA price list · ${nMed} changed or added by you`),
@@ -480,37 +672,118 @@ async function pushNow() {
   } catch (err) { console.error(err); toast('Could not send: ' + (err.message || err), true); }
 }
 
+/** Search text as typed, plus its digits (Bangla digits, +880 …) so a phone number is found however it is written. */
+function searchKeys(q) {
+  const t = String(q || '').trim().toLowerCase();
+  if (!t) return [];
+  const keys = [t];
+  const digits = asciiDigits(t).replace(/[\s-]/g, '');
+  if (digits !== t && /^\+?\d{3,}$/.test(digits)) keys.push(digits);
+  const dial = AC.normDial(t);
+  if (dial) keys.push(dial, dial.replace(/^0/, '+880'));
+  return [...new Set(keys)];
+}
 async function listScreen(col) {
   const schema = SCHEMAS[col];
   const items = await load(col);
   // Sorted once by the first column (was computed but never used before).
   const sorted = [...items].sort((a, b) => String(schema.columns[0][1](a) || '').localeCompare(String(schema.columns[0][1](b) || '')));
-  const search = h('input', { type: 'search', placeholder: 'Search…', value: state.search, id: 'search' });
-  search.addEventListener('input', () => { state.search = search.value; renderList(); });
+  const search = h('input', { type: 'search', placeholder: schema.filters ? 'Search name or number…' : 'Search…', value: state.search, id: 'search' });
+  search.addEventListener('input', () => { state.search = search.value; limit = PAGE; renderList(); });
+  const filters = state.filters[col] || (state.filters[col] = {});
+  const filterBar = h('div', { class: 'filters' });
+  const PAGE = 300; let limit = PAGE;
+  function renderFilters() {
+    if (!schema.filters) return;
+    filterBar.replaceChildren(...schema.filters.map((f) => {
+      const sel = h('select', { 'aria-label': f.label }, h('option', { value: '' }, `${f.label}: all`),
+        f.options(items, filters).map(([v, l]) => h('option', { value: v, selected: filters[f.k] === v ? 'selected' : null }, l)));
+      sel.addEventListener('change', () => {
+        filters[f.k] = sel.value;
+        // A district outside the chosen division no longer applies.
+        if (f.k === 'division' && filters.district && !LOC.districts.some((d) => d.id === filters.district && d.divisionId === sel.value)) filters.district = '';
+        limit = PAGE; renderFilters(); renderList();
+      });
+      return sel;
+    }), Object.values(filters).some(Boolean) ? h('button', { class: 'link', onclick: () => { state.filters[col] = {}; render(); } }, 'Clear filters') : '');
+  }
   const tableWrap = h('div', { class: 'tablewrap' });
+  const countLine = h('p', { class: 'hint' });
   function renderList() {
-    const qq = state.search.toLowerCase();
-    const matching = sorted.filter((d) => !qq || JSON.stringify(d).toLowerCase().includes(qq));
-    const shown = matching.slice(0, 300);
+    const keys = searchKeys(state.search);
+    const matching = sorted.filter((d) => {
+      if (keys.length) { const hay = JSON.stringify(d).toLowerCase(); if (!keys.some((k) => hay.includes(k))) return false; }
+      return (schema.filters || []).every((f) => !filters[f.k] || f.test(d, filters[f.k]));
+    });
+    const shown = matching.slice(0, limit);
+    countLine.textContent = matching.length === items.length ? '' : `${matching.length} of ${items.length} match the search and filters.`;
     tableWrap.replaceChildren(...[h('table', {},
       h('thead', {}, h('tr', {}, schema.columns.map(([t]) => h('th', {}, t)), h('th', {}))),
       h('tbody', {}, shown.length ? shown.map((d) => h('tr', { class: d.hidden || d.published === false ? 'muted' : '' },
         schema.columns.map(([, f]) => h('td', {}, f(d) ?? '')),
-        h('td', { class: 'actions' }, h('button', { onclick: () => openForm(col, d) }, 'Edit'),
+        h('td', { class: 'actions' },
+          schema.view ? h('button', { onclick: () => viewItem(col, d) }, 'View') : null,
+          h('button', { onclick: () => openForm(col, d) }, 'Edit'),
+          schema.toggle ? h('button', { onclick: () => togglePublished(col, d) }, d.published ? 'Unpublish' : 'Publish') : null,
           h('button', { class: 'danger', onclick: () => remove(col, d) }, 'Delete'))))
-        : h('tr', {}, h('td', { colspan: schema.columns.length + 1, class: 'center' }, 'Nothing here yet.')))),
-      matching.length > shown.length ? h('p', { class: 'hint center' }, `Showing ${shown.length} of ${matching.length}. Type in the search box to find the rest.`) : null].filter(Boolean));
+        : h('tr', {}, h('td', { colspan: schema.columns.length + 1, class: 'center' }, items.length ? 'Nothing matches the search and filters.' : 'Nothing here yet.')))),
+      matching.length > shown.length ? h('p', { class: 'hint center' }, `Showing ${shown.length} of ${matching.length}. `,
+        h('button', { onclick: () => { limit += PAGE; renderList(); } }, `Show ${Math.min(PAGE, matching.length - shown.length)} more`)) : null].filter(Boolean));
   }
+  renderFilters();
   renderList();
   if (schema.finder) search.placeholder = 'Search your changes…';
+  const top = schema.top ? await schema.top(items) : null;
   return h('div', {},
     h('div', { class: 'head' }, h('h1', {}, schema.title, ' ', h('small', {}, `(${items.length})`)),
       schema.finder ? null : search, h('button', { class: 'primary', id: 'add', onclick: () => openForm(col, null) }, '+ Add')),
     schema.intro ? h('p', { class: 'hint' }, schema.intro) : null,
+    top,
     schema.finder ? schema.finder() : null,
     schema.finder ? h('div', { class: 'head' }, h('h2', { style: 'margin:0;flex:1' }, 'Your changes and additions ', h('small', {}, `(${items.length})`)), search) : null,
     schema.live ? h('p', { class: 'hint' }, 'Donor changes show in the app immediately for signed-in users. Donors who signed up in the app manage their own details; you can mark them checked or hide them.') : null,
+    schema.filters ? filterBar : null, countLine,
     tableWrap);
+}
+
+async function togglePublished(col, d) {
+  const label = labelOf(d);
+  if (!confirm(d.published ? `Unpublish "${label}"? Phones remove it on their next update.` : `Publish "${label}"? Phones show it on their next update.`)) return;
+  try {
+    await quickSave(col, { ...d, published: !d.published, updatedAt: new Date().toISOString() }, d.published ? 'unpublish' : 'publish');
+    toast('Saved. Phones will update automatically.'); render();
+  } catch (err) { console.error(err); toast('Could not save: ' + (err.message || err), true); }
+}
+
+/** Every field of one record, read-only, with its source link and admin note. */
+async function viewItem(col, d) {
+  const schema = SCHEMAS[col];
+  const show = (f, v) => {
+    if (v == null || v === '' || (Array.isArray(v) && !v.length)) return null;
+    if (f.type === 'checkbox') return v ? 'Yes' : 'No';
+    if (f.type === 'district') return districtName(v);
+    if (f.type === 'division') return divisionName(v);
+    if (f.type === 'select') { const o = f.options.find((x) => (Array.isArray(x) ? x[0] : x) === v); return Array.isArray(o) ? o[1] : v; }
+    if (Array.isArray(v)) return v.join(', ');
+    if (typeof v === 'object') return [v.en, v.bn].filter(Boolean).join(' · ') || null;
+    if (/^https?:\/\//i.test(String(v))) return h('a', { href: v, target: '_blank', rel: 'noopener noreferrer' }, v);
+    return String(v);
+  };
+  const rows = schema.fields.map((f) => [f.label.replace(/ \*$/, ''), show(f, getPath(d, f.k))]).filter(([, v]) => v != null);
+  rows.push(['Record id', d.id], ['Last changed', d.updatedAt ? fmtTime(d.updatedAt) : '—']);
+  if (d.migratedFrom) rows.push(['Copied from', d.migratedFrom]);
+  const noteCell = h('span', { class: 'hint' }, schema.privateNote ? 'Loading…' : '');
+  if (schema.privateNote) {
+    rows.push([schema.privateNote.label, noteCell]);
+    B().get(schema.privateNote.col, d.id).then((n) => { noteCell.textContent = n?.note || '—'; }).catch(() => { noteCell.textContent = 'Could not load'; });
+  }
+  const box = h('div', { class: 'editor' }, h('h2', {}, labelOf(d)),
+    h('table', { class: 'details' }, h('tbody', {}, rows.map(([k, v]) => h('tr', {}, h('th', {}, k), h('td', {}, v))))),
+    h('div', { class: 'row' }, h('button', { onclick: () => dialog.remove() }, 'Close'),
+      h('button', { class: 'primary', onclick: () => { dialog.remove(); openForm(col, d); } }, 'Edit')));
+  const dialog = h('div', { class: 'overlay', onmousedown: (e) => { if (e.target === dialog) dialog.remove(); } }, box);
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') dialog.remove(); });
+  document.body.append(dialog);
 }
 
 /* ---------- edit form ---------- */
@@ -530,6 +803,10 @@ function field(f, value) {
         LOC.divisions.map((dv) => h('optgroup', { label: dv.en }, LOC.districts.filter((d) => d.divisionId === dv.id).map((d) => h('option', { value: d.id, selected: d.id === value ? 'selected' : null }, `${d.en} · ${d.bn}`)))));
       return wrap(sel);
     }
+    case 'division': return wrap(h('select', { name }, h('option', { value: '' }, '— none —'),
+      LOC.divisions.map((d) => h('option', { value: d.id, selected: d.id === value ? 'selected' : null }, `${d.en} · ${d.bn}`))));
+    case 'dial': return wrap(h('input', { name, value: value ?? '', inputmode: 'tel', placeholder: 'e.g. 01711-544328 or 10678' }));
+    case 'dial-csv': return wrap(h('input', { name, value: (value || []).join(', '), inputmode: 'tel' }));
     case 'date': return wrap(h('input', { type: 'date', name, value: value || '' }));
     case 'csv': return wrap(h('input', { name, value: (value || []).join(', ') }));
     case 'lines': return wrap(h('textarea', { name, rows: 3 }, (value || []).join('\n')));
@@ -576,6 +853,8 @@ function readForm(form, schema) {
         if (!raw || !Number.isFinite(price)) problems.push(`Pack line ${i + 1}: "${line}" has no price (write: pack | price)`);
         return { pack, price };
       }); break;
+      case 'dial': { const raw = val(f.k).value.trim(); v = raw ? AC.normDial(raw) || undefined : undefined; if (raw && !v) problems.push(`${f.label}: "${raw}" is not a number that can be dialled in Bangladesh`); break; }
+      case 'dial-csv': v = val(f.k).value.split(',').map((x) => x.trim()).filter(Boolean).map((raw) => { const n = AC.normDial(raw); if (!n) problems.push(`${f.label}: "${raw}" is not a valid number`); return n; }).filter(Boolean); break;
       case 'phone': { const raw = val(f.k).value.trim(); v = raw ? normContact(raw) : undefined; if (raw && !v) problems.push(`${f.label}: "${raw}" is not a valid number`); break; }
       case 'mobile': { const raw = val(f.k).value.trim(); v = normMobile(raw) || undefined; if (raw && !v) problems.push(`${f.label}: "${raw}" is not a valid Bangladeshi mobile`); break; }
       default: v = val(f.k).value.trim() || undefined;
@@ -591,19 +870,41 @@ function readForm(form, schema) {
 function openForm(col, existing, prefill) {
   const schema = SCHEMAS[col];
   const form = h('form', { class: 'editor', id: 'editor' });
-  const errs = h('div', { class: 'err' });
+  const errs = h('div', { class: 'err', role: 'alert' });
+  // Admin-only note, stored in its own collection (never sent to phones).
+  const noteBox = schema.privateNote ? h('textarea', { name: '__privateNote', rows: 3 }) : null;
+  let noteLoaded = null;
+  if (noteBox && existing) {
+    B().get(schema.privateNote.col, existing.id).then((n) => { noteLoaded = n; if (n?.note && !noteBox.value) noteBox.value = n.note; })
+      .catch((e) => console.warn('admin note not readable', e));
+  }
   form.append(...[h('h2', {}, existing ? 'Edit' : prefill ? 'Correct' : 'Add', ' · ', schema.title),
     existing?.source === 'app' ? h('p', { class: 'hint' }, 'Signed up in the app: name, phone and blood group come from the person. You can mark them checked or hide them.') : null,
     prefill?.note ? h('p', { class: 'hint' }, prefill.note) : null,
     ...schema.fields.map((f) => field(f, existing ? getPath(existing, f.k) : prefill && getPath(prefill, f.k) !== undefined ? getPath(prefill, f.k) : f.default)),
+    noteBox ? h('label', { class: 'field' }, schema.privateNote.label, noteBox) : null,
     errs,
     h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => dialog.remove() }, 'Cancel'), h('button', { class: 'primary', type: 'submit', id: 'save' }, 'Save'))].filter(Boolean));
   const dialog = h('div', { class: 'overlay', onmousedown: (e) => { if (e.target === dialog) dialog.remove(); } }, form);
   form.addEventListener('keydown', (e) => { if (e.key === 'Escape') dialog.remove(); });
+  // Choosing a district fills in its division.
+  const distSel = form.elements.namedItem('districtId'); const divSel = form.elements.namedItem('divisionId');
+  if (distSel && divSel) distSel.addEventListener('change', () => { const d = LOC.districts.find((x) => x.id === distSel.value); if (d) divSel.value = d.divisionId; });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const { data, problems } = readForm(form, schema);
-    if (problems.length) { errs.replaceChildren(...problems.map((p) => h('div', {}, '• ' + p))); return; }
+    const btn = form.querySelector('#save');
+    if (btn.disabled) return; // already saving
+    const fail = (list) => { errs.replaceChildren(...list.map((p) => h('div', {}, '• ' + p))); btn.disabled = false; btn.textContent = 'Save'; };
+    const read = readForm(form, schema);
+    const data = read.data; let problems = read.problems;
+    if (problems.length) return fail(problems);
+    if (schema.beforeSave) schema.beforeSave(data);
+    if (schema.validate) {
+      btn.disabled = true; btn.textContent = 'Checking…';
+      try { problems = await schema.validate({ ...(existing || {}), ...data, id: existing?.id }); }
+      catch (err) { console.error(err); problems = ['Could not check for duplicates: ' + (err.message || err)]; }
+      if (problems.length) return fail(problems);
+    }
     let id = existing?.id || prefill?.id || schema.idFrom(data);
     // A new item must never overwrite another one that happens to get the
     // same ID (e.g. two hospitals with the same name in different districts).
@@ -611,14 +912,21 @@ function openForm(col, existing, prefill) {
     const doc = clean({ ...(prefill || {}), ...(existing || {}), ...data, note: undefined, hideOnly: undefined, id, updatedAt: new Date().toISOString() });
     // A field emptied in the form is removed (otherwise the old value came back).
     for (const f of schema.fields) if (!f.k.includes('.') && !(f.k in data)) delete doc[f.k];
+    // Empty Bangla/English pairs are not stored (the app treats them as "not known").
+    for (const k of schema.stripEmpty || []) { const v = doc[k]; if (v && typeof v === 'object' && !String(v.en || '').trim() && !String(v.bn || '').trim()) delete doc[k]; }
     // A number entered for a row that had none: the "needs check" note is done.
     if (existing && !existing.phone && doc.phone && doc.needsCheck === existing.needsCheck) delete doc.needsCheck;
     if (col === 'fire_stations' && !doc.phone) doc.phone = ''; // counted on the dashboard as "to check"
     if (col === 'donors' && !existing) doc.source = 'admin';
     if (col === 'hospitals') doc.demo = false;
-    const btn = form.querySelector('#save'); btn.disabled = true; btn.textContent = 'Saving…';
+    btn.disabled = true; btn.textContent = 'Saving…';
     try {
       await B().set(col, id, doc);
+      if (noteBox) {
+        const text = noteBox.value.trim();
+        if (text) await B().set(schema.privateNote.col, id, { note: text, updatedAt: new Date().toISOString(), by: state.user?.email || '' });
+        else if (noteLoaded) await B().del(schema.privateNote.col, id);
+      }
       const list = state.data[col] || (state.data[col] = []); const i = list.findIndex((x) => x.id === id);
       if (i >= 0) list[i] = doc; else list.push(doc);
       await afterContentChange(existing ? 'edit' : 'add', col, id, labelOf(doc));
@@ -636,6 +944,7 @@ async function remove(col, d) {
   if (!confirm(restores ? `Delete your change to "${label}"? The app goes back to the DGDA entry as it was (if the DGDA list has it).` : `Delete "${label}"? Phones will remove it on their next update.`)) return;
   try {
     await B().del(col, d.id);
+    if (SCHEMAS[col]?.privateNote) await B().del(SCHEMAS[col].privateNote.col, d.id).catch((e) => console.warn(e));
     state.data[col] = (state.data[col] || []).filter((x) => x.id !== d.id);
     await afterContentChange('delete', col, d.id, String(label));
     toast('Deleted.'); render();
@@ -824,6 +1133,7 @@ function fromSeedJson(json) {
   const out = [];
   const add = (col, list, extra) => list && out.push({ col, items: list.map((x) => clean({ ...x, ...extra, demo: undefined })) });
   add('emergency_numbers', json.numbers, { published: true });
+  add('ambulances', json.ambulances, { published: true });
   add('guides', json.guides, { published: true });
   add('hospitals', json.hospitals, { published: true });
   add('pharmacies', json.pharmacies, { published: true });
@@ -864,7 +1174,9 @@ function importScreen() {
   };
   async function backup() {
     const out = { exportedAt: new Date().toISOString(), meta: { content: await B().getMeta('content'), app: await B().getMeta('app') } };
-    for (const col of [...CONTENT, 'donors']) out[col] = await B().list(col);
+    for (const col of [...CONTENT, 'donors', AMBULANCE_NOTES]) {
+      try { out[col] = await B().list(col); } catch (e) { out[col] = { error: String(e.message || e) }; }
+    }
     const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
     const a = h('a', { href: URL.createObjectURL(blob), download: `joruri-backup-${today()}.json` });
     document.body.append(a); a.click(); a.remove();
@@ -876,7 +1188,7 @@ function importScreen() {
       h('p', {}, 'Download everything (content, announcements, donors, app settings) as one JSON file. Keep a copy before big changes.'),
       h('button', { class: 'primary', onclick: () => backup().catch((e) => toast('Backup failed: ' + e.message, true)) }, '⭳ Download backup')),
     h('div', { class: 'card' }, h('h3', {}, '1 · Start from the app\'s built-in data'),
-      h('p', {}, 'Choose the files from apps/mobile/assets/seed/: emergency_numbers.json, guides.json, and (optional) hospitals.json, pharmacies.json, police_stations.json, fire_stations.json, donors.json. Do not import the *_demo files.'),
+      h('p', {}, 'Choose the files from apps/mobile/assets/seed/: emergency_numbers.json, ambulances.json, guides.json, and (optional) hospitals.json, pharmacies.json, police_stations.json, fire_stations.json, donors.json. Do not import the *_demo files.'),
       picker('seedFiles', 'Seed JSON files', '.json', true, async (files) => {
         const batches = []; const problems = [];
         for (const f of files) {

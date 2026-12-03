@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:joruri_core/joruri_core.dart';
 
 import 'package:joruri_bd/features/accident/presentation/accident_screen.dart';
+import 'package:joruri_bd/features/ambulance/presentation/ambulance_screen.dart';
 import 'package:joruri_bd/features/alerts/presentation/alert_detail_screen.dart';
 import 'package:joruri_bd/features/alerts/presentation/alerts_screen.dart';
 import 'package:joruri_bd/features/alerts/presentation/storm_signals_screen.dart';
@@ -103,6 +104,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Old link from the SMS version.
       GoRoute(path: '/verify', redirect: (_, __) => '/sign-in'),
       GoRoute(path: '/blood/donors', builder: (_, __) => const DonorListScreen()),
+      GoRoute(path: '/ambulance', builder: (_, __) => const AmbulanceScreen()),
+      // Before the Ambulance section existed, ambulances were a filter of the
+      // emergency numbers (announcements may still link here).
+      GoRoute(path: '/numbers/ambulance', redirect: (_, __) => '/ambulance'),
       GoRoute(
         path: '/numbers/:category',
         builder: (_, state) => NumbersScreen(category: _category(state.pathParameters['category'])),

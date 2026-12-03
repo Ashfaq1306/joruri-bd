@@ -38,7 +38,7 @@ class _StandardHome extends ConsumerWidget {
 
     final tiles = <(IconData, String, Color, VoidCallback)>[
       (Icons.bloodtype, s.tileBlood, JColors.blood, () => context.push('/blood')),
-      (Icons.emergency, s.tileAmbulance, JColors.ambulance, () => context.push('/numbers/ambulance')),
+      (Icons.emergency, s.tileAmbulance, JColors.ambulance, () => context.push('/ambulance')),
       (Icons.local_hospital, s.tileHospitals, JColors.hospital, () => context.push('/hospitals')),
       (Icons.local_pharmacy, s.tilePharmacy, JColors.firstAid, () => context.push('/pharmacy')),
       (Icons.local_police, s.tilePolice, JColors.police, () => context.push('/numbers/police')),
