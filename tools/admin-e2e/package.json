@@ -1,0 +1,11 @@
+{
+  "name": "joruri-admin-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test ../ambulance/ambulance-core.test.mjs && node admin.e2e.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}

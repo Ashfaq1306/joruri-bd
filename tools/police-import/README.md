@@ -29,7 +29,9 @@ node build.mjs --install
 # 3. Firestore (police_stations/{id}) + packed copy for phones. Needs `firebase login` as an owner.
 #    Stations an admin edited on the website (newer than the import, or marked checked) are kept.
 node import_firestore.mjs
-# National emergency numbers (edit the list in the file):
+# Government hotlines → emergency_numbers.json, ambulance providers → ambulances.json (edit the lists in
+# emergency_numbers.mjs / ambulances.mjs). --publish writes the HOTLINES to Firestore and never deletes;
+# ambulance providers are managed on the admin website's Ambulance page.
 node emergency_numbers.mjs --publish
 ```
 

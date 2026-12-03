@@ -27,6 +27,8 @@ class EmergencyNumber {
     this.districtId,
     this.address,
     this.otherNumbers = const [],
+    this.agency,
+    this.hours,
   });
 
   factory EmergencyNumber.fromJson(Map<String, dynamic> json) => EmergencyNumber(
@@ -43,6 +45,8 @@ class EmergencyNumber {
         districtId: switch (json['districtId']) { final String d when d.isNotEmpty => d, _ => null },
         address: _address(json['address']),
         otherNumbers: ((json['otherNumbers'] as List?) ?? const []).whereType<String>().toList(growable: false),
+        agency: _address(json['agency']),
+        hours: _address(json['hours']),
       );
 
   final String id;
@@ -64,7 +68,17 @@ class EmergencyNumber {
   /// More numbers for the same service, dialable digits.
   final List<String> otherNumbers;
 
+  /// Responsible government agency (e.g. Bangladesh Police), when given.
+  final LocalizedText? agency;
+
+  /// Operating hours, only when verified (e.g. "24 hours").
+  final LocalizedText? hours;
+
   bool get isLocal => districtId != null;
+
+  /// An ambulance provider stored in the Emergency list by websites before
+  /// the 2026-12 split. Shown on the Ambulance screen, never under Emergency.
+  bool get isLegacyAmbulance => isLocal && category == NumberCategory.ambulance;
 
   static LocalizedText? _address(Object? json) {
     if (json == null) return null;

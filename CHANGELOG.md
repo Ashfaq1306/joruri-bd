@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+**Ambulance is its own section** (admin website and app)
+- **Emergency = government hotlines** (999, 102, 109, 1098, 16263, 1090 …). **Ambulance = ambulance providers and their own booking numbers.** They are stored, managed and shown separately; 999 stays in Emergency and stays one tap away everywhere (SOS, Emergency, Ambulance, accident mode).
+- App: new **Ambulance** screen with search by name, number (also Bangla digits, +880) or area, division/district filters, category chips (government, private, non-profit, hospital, other), your district first, Call buttons for every number, hours, coverage and ambulance types when known, source and verification, and whether the list is the built-in one or the copy saved on the phone. Works offline. The Emergency screen lists only hotlines and links to Ambulance.
+- Admin website: new **Ambulance** page (statistics, filters, view details, publish/unpublish, private admin notes, duplicate and hotline checks, "verified" needs a source and a date). The Emergency page gained agency and hours, filters, view and publish/unpublish, and refuses duplicates and ambulance provider numbers. Every list can show more than 300 rows.
+- Safe transition: the 33 providers stored with the emergency numbers are **copied** (never moved) by an admin after approval; until then, and for apps up to 1.10, every phone keeps its ambulance list and never shows a provider twice. See `firebase/MIGRATION-ambulances.md`.
+- Security rules for `ambulances` (published only for phones; admin writes with a checked shape) and `ambulance_notes` (admins only). 79 rule checks; the rules test now fails loudly when a check fails.
+- `tools/police-import/emergency_numbers.mjs --publish` no longer deletes live records that are not in the file.
+
 ## 1.10.0 (build 22) — 2026-11-24
 **Location on when you open the app (like bKash)**
 - When the app opens and the phone's **location is switched off**, Google's one-tap **"Turn on device location"** dialog appears straight away: tap **Turn on** and it's done, no searching through the settings. Phones without Google Play services open the location settings instead.

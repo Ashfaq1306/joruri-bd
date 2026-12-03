@@ -381,11 +381,31 @@ abstract class AppStrings {
   String get signInEmailMismatch;
   String get emailDailyLimit;
 
-  // Ambulance services by city
+  // Ambulance section (providers and their booking numbers; separate from
+  // the government hotlines on the Emergency screen)
   String get ambulanceServices;
-  String get ambulanceListNote;
   String ambulanceServicesCount(int n);
   String get yourDistrictTag;
+  String get ambulance999Tip;
+  String get searchAmbulanceHint;
+  String get allTypes;
+  String get typeGovernment;
+  String get typePrivate;
+  String get typeNonProfit;
+  String get typeHospital;
+  String get typeOther;
+  String ambulancesFound(int n);
+  String get noAmbulancesFound;
+  String get showAll;
+  String get noSingleDistrict;
+  String get coverageLabel;
+  String get hoursLabel;
+  String get vehiclesLabel;
+  String get agencyLabel;
+  String ambulanceSavedOn(String date);
+  String get ambulanceSavedOffline;
+  String get ambulanceBuiltIn;
+  String get ambulanceFareNote;
 
   // Logging out and deleting the account
   String get logOutTitle;

@@ -18,7 +18,8 @@ This repository contains the app (emergency core works **fully offline and witho
 | SOS | 3- or 5-second countdown (or instant) → GPS location → SMS app opens with all contacts and the message filled in → when you return, it calls your first contact. No contacts → dials 999. |
 | SOS status | Step-by-step result, coordinates to read out, call 999, resend, share via WhatsApp etc., "I am safe" |
 | Emergency contacts | Up to 3, Bangla digits accepted, first one is called |
-| Emergency numbers | 999, Police HQ control room, 102 and Fire Service HQ, 109, 1098, 16263, 1090, 16430, 333, 106, and 33 ambulance services by city, each with its source; checked against police.gov.bd and fireservice.gov.bd on 2026-11-04 and online again on 2026-11-24 (17 of 44 verified; the rest are in `tools/police-import/numbers_to_call.md`) |
+| Emergency numbers | **Government hotlines only**: 999, Police HQ control room, 102 and Fire Service HQ, 109, 1098, 16263, 1090, 16430, 333, 106, each with its source; checked against police.gov.bd and fireservice.gov.bd on 2026-11-04 and online again on 2026-11-24. Managed on the admin **Emergency (hotlines)** page. |
+| Ambulance | **Separate section** since 2026-12: ambulance providers (hospital, private, non-profit, government ambulance services) with their own booking numbers. Search by name, number or area; filter by division, district and category; your district first; every number has a Call button; source and verification shown; 999 one tap away. Works offline. Managed on the admin **Ambulance** page. 33 providers built in (7 verified; the rest are in `tools/police-import/numbers_to_call.md`). See `firebase/MIGRATION-ambulances.md`. |
 | First aid | 17 topics, all with draft content in Bangla and English (IFRC 2020 guidelines), shown with a "not yet checked by a doctor" banner until approved on the admin panel |
 | Disaster alerts | **Live warnings for your district**: cyclone signals, heavy rain, heat and cold waves, storms and fog from the **Bangladesh Meteorological Department's official CAP feed**, earthquakes that can be felt in Bangladesh from **USGS**, and the team's own alerts (river floods, evacuations) from the admin panel. **Push notifications** to the districts each warning covers (FCM topics, sent by `tools/alerts` on GitHub Actions every 10 minutes), also when the app is closed. Each alert says what to do; storm signals 1–11 explained; emergency bag checklist; 1090 button; how to switch on Android Earthquake Alerts (the only warning *before* shaking: no one can predict earthquakes). |
 | Disaster guides | Flood, cyclone and storm surge, earthquake, lightning, landslide, nor'wester, heat wave, cold wave: before, during, after, what not to do (draft, from the Standing Orders on Disaster, BMD, CPP, IFRC) |
@@ -59,6 +60,7 @@ Run the tests:
 ```bash
 cd apps/mobile && flutter test
 cd ../../packages/core && dart pub get && dart test
+cd ../../tools/admin-e2e && npm install && npm test   # admin panel (fake backend, no Firebase)
 ```
 
 If `flutter pub get` reports a version conflict with your Flutter version, run `flutter pub upgrade --major-versions` and tell Claude what changed.
@@ -87,7 +89,8 @@ joruri_bd/
     lib/core/             config, logging, connectivity, platform services
     lib/features/<name>/  data / domain / presentation per feature
     lib/l10n/             typed English + Bangla strings
-    assets/seed/          bundled emergency numbers and guides (with sources)
+    assets/seed/          bundled data with sources: emergency_numbers.json (government hotlines),
+                          ambulances.json (ambulance providers), guides, hospitals, stations …
     tool/setup.dart       one-time Android/iOS permission setup
   packages/core/          pure Dart: models, phone rules, SOS message (shared with admin + backend later)
   packages/design_system/ colours, theme, shared widgets
@@ -142,7 +145,7 @@ cd apps/mobile && dart run flutter_launcher_icons
 
 ## Release gate (must be done by a person before any store release)
 
-- [ ] Call or check each number in `assets/seed/emergency_numbers.json` against an official source, then set `"status": "verified"` and the date.
+- [ ] Call or check each number in `assets/seed/emergency_numbers.json` and `assets/seed/ambulances.json` against an official source, then set `"status": "verified"` and the date.
 - [ ] A licensed clinician reviews every guide marked `draft` in `assets/seed/guides.json`, corrects it, and it is marked `approved`.
 - [ ] In `lib/core/config/app_config.dart` set `showUnverifiedContent`, `showDraftGuides`, `showDemoDonors` and `showDemoPlaces` to `false`.
 - [ ] Every donor in `donors.json` has given consent, and you can show proof of it.

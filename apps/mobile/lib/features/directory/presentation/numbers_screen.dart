@@ -12,10 +12,11 @@ import 'package:joruri_bd/core/utils/digits.dart';
 import 'package:joruri_bd/features/directory/data/places_repository.dart';
 import 'package:joruri_bd/core/widgets/unverified_label.dart';
 import 'package:joruri_bd/features/directory/data/content_repository.dart';
-import 'package:joruri_bd/features/profile/presentation/profile_controller.dart';
 import 'package:joruri_bd/l10n/app_strings.dart';
 
-/// Emergency numbers for one category (police, fire, ambulance) or all.
+/// Government emergency hotlines (the Emergency section) for one category
+/// (police, fire, ambulance) or all. Ambulance providers and their booking
+/// numbers are on the separate Ambulance screen (/ambulance), linked here.
 class NumbersScreen extends ConsumerWidget {
   const NumbersScreen({super.key, required this.category});
 
@@ -35,7 +36,8 @@ class NumbersScreen extends ConsumerWidget {
     final filter = category;
     final showsPolice = filter == null || filter == NumberCategory.police;
     final showsFire = filter == null || filter == NumberCategory.fire;
-    final ambulanceScreen = filter == NumberCategory.ambulance;
+    final ambulanceCount = ref.watch(ambulanceListProvider).valueOrNull?.items.length ?? 0;
+    final showsAmbulances = filter == null || filter == NumberCategory.ambulance;
 
     return Scaffold(
       appBar: GlassAppBar(title: Text(_title(s))),
@@ -43,11 +45,9 @@ class NumbersScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => _Fallback(message: s.genericError),
         data: (all) {
-          // Local services (ambulances in one city) are listed by city on
-          // the ambulance screen, not among the national numbers.
+          // Only national hotlines here; local services have their own screens.
           final list = [for (final n in all) if (!n.isLocal && (filter == null || n.serves(filter))) n];
-          final ambulances = [for (final n in all) if (n.isLocal && n.category == NumberCategory.ambulance) n];
-          if (list.isEmpty && (!ambulanceScreen || ambulances.isEmpty)) return _Fallback(message: s.noNumbers);
+          if (list.isEmpty && !(showsAmbulances && ambulanceCount > 0)) return _Fallback(message: s.noNumbers);
           return ListView(
             padding: const EdgeInsets.all(JSpace.md),
             children: [
@@ -71,18 +71,10 @@ class NumbersScreen extends ConsumerWidget {
                 if (showsPolice) const _StationsLink(service: StationService.police),
                 if (showsFire) const _StationsLink(service: StationService.fire),
               ],
-              if (filter == null && ambulances.isNotEmpty) ...[
+              if (showsAmbulances && ambulanceCount > 0) ...[
                 const SizedBox(height: 12),
-                _AmbulancesLink(count: ambulances.length),
+                _AmbulancesLink(count: ambulanceCount),
               ],
-              if (ambulanceScreen)
-                if (ambulances.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: JSpace.sm),
-                    child: Text(s.localNumbersPending, style: Theme.of(context).textTheme.bodyMedium),
-                  )
-                else
-                  ..._ambulanceSections(context, ref, ambulances),
             ],
           );
         },
@@ -91,62 +83,7 @@ class NumbersScreen extends ConsumerWidget {
   }
 }
 
-/// Ambulance services grouped by city, the person's own district first.
-List<Widget> _ambulanceSections(BuildContext context, WidgetRef ref, List<EmergencyNumber> ambulances) {
-  final s = context.s;
-  final theme = Theme.of(context);
-  final lang = s.languageCode;
-  final home = ref.watch(profileProvider)?.districtId;
-  final byDistrict = <String, List<EmergencyNumber>>{};
-  for (final a in ambulances) {
-    byDistrict.putIfAbsent(a.districtId!, () => []).add(a);
-  }
-  final order = byDistrict.keys.toList()
-    ..sort((a, b) {
-      if (a == home) return -1;
-      if (b == home) return 1;
-      return byDistrict[b]!.length.compareTo(byDistrict[a]!.length);
-    });
-  return [
-    const SizedBox(height: JSpace.sm),
-    Text(s.ambulanceServices, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-    const SizedBox(height: JSpace.xs),
-    Text(s.ambulanceListNote, style: theme.textTheme.bodyMedium),
-    for (final d in order) ...[
-      Padding(
-        padding: const EdgeInsets.fromLTRB(4, JSpace.lg, 4, JSpace.sm),
-        child: Row(
-          children: [
-            const Icon(Icons.location_city, size: 20, color: JColors.ambulance),
-            const SizedBox(width: 8),
-            Text(BdLocations.district(d)?.name(lang) ?? d,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-            if (d == home) ...[
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: JColors.ambulance.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(s.yourDistrictTag,
-                    style: theme.textTheme.labelMedium?.copyWith(color: JColors.ambulance, fontWeight: FontWeight.w700)),
-              ),
-            ],
-            const Spacer(),
-            Text(localizedDigits('${byDistrict[d]!.length}', lang), style: theme.textTheme.labelLarge),
-          ],
-        ),
-      ),
-      for (final a in byDistrict[d]!) ...[
-        NumberCard(number: a),
-        const SizedBox(height: 12),
-      ],
-    ],
-  ];
-}
-
-/// On the list of all numbers: opens the ambulance services by city.
+/// On the list of all numbers: opens the Ambulance screen.
 class _AmbulancesLink extends StatelessWidget {
   const _AmbulancesLink({required this.count});
 
@@ -161,7 +98,7 @@ class _AmbulancesLink extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
-        onTap: () => context.push('/numbers/ambulance'),
+        onTap: () => context.push('/ambulance'),
         child: Padding(
           padding: const EdgeInsets.all(JSpace.md),
           child: Row(
@@ -325,15 +262,25 @@ class NumberCard extends ConsumerWidget {
           ],
           const SizedBox(height: JSpace.xs),
           Text(number.description.resolve(lang), style: theme.textTheme.bodyMedium),
+          if (number.agency != null)
+            Text('${s.agencyLabel}: ${number.agency!.resolve(lang)}', style: theme.textTheme.bodySmall),
+          if (number.hours != null)
+            Text('${s.hoursLabel}: ${localizedDigits(number.hours!.resolve(lang), lang)}', style: theme.textTheme.bodySmall),
           if (!v.isVerified) ...[
             const SizedBox(height: JSpace.sm),
             const UnverifiedLabel(),
           ],
-          if (sourceUrl != null)
+          // Only web links open (the source is typed on the admin website).
+          if (sourceUrl != null && (sourceUrl.startsWith('https://') || sourceUrl.startsWith('http://')))
             TextButton(
               style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
               onPressed: () => launchUrl(Uri.parse(sourceUrl), mode: LaunchMode.externalApplication),
               child: Text('${s.sourceLabel}: ${v.sourceName ?? sourceUrl}'),
+            )
+          else if (v.sourceName != null)
+            Padding(
+              padding: const EdgeInsets.only(top: JSpace.xs),
+              child: Text('${s.sourceLabel}: ${v.sourceName}', style: theme.textTheme.bodySmall),
             ),
           const SizedBox(height: JSpace.xs),
           SizedBox(

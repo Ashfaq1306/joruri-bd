@@ -1,9 +1,19 @@
-// National emergency numbers, checked against official sources on 2026-11-04,
-// plus local ambulance services (ambulances.mjs, unverified).
-//   node emergency_numbers.mjs            → rewrites apps/mobile/assets/seed/emergency_numbers.json
-//   node emergency_numbers.mjs --publish  → also writes them to Firestore and sends them to phones
+// Government emergency hotlines (Emergency section), checked against official
+// sources on 2026-11-04, and ambulance providers (Ambulance section, from
+// ambulances.mjs) — two separate lists since 2026-12:
+//   node emergency_numbers.mjs   → rewrites apps/mobile/assets/seed/emergency_numbers.json (hotlines only)
+//                                  and apps/mobile/assets/seed/ambulances.json (ambulance providers)
+//   node emergency_numbers.mjs --publish
+//                                → also writes the HOTLINES to Firestore (emergency_numbers) and sends
+//                                  them to phones. It never deletes anything: live records that are not
+//                                  in this file (admin additions, legacy ambulance records) are listed,
+//                                  not removed. Ambulance providers are managed on the admin website
+//                                  (Ambulance page), not by this script.
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import { ambulances } from './ambulances.mjs';
+
+const AmbulanceCore = createRequire(import.meta.url)('../../admin/ambulance-core.js');
 
 const CHECKED = '2026-11-04';
 const POLICE = { sourceName: 'Bangladesh Police — Hot Line Number', sourceUrl: 'https://www.police.gov.bd/en/hot_line_number' };
@@ -116,24 +126,41 @@ export const national = [
   },
 ];
 
-// National numbers, then local ambulance services (ambulances.mjs).
-export const numbers = [...national, ...ambulances];
+// Emergency = government hotlines only. Ambulance providers have their own file.
+export const numbers = national;
+for (const n of numbers) {
+  if (AmbulanceCore.isLegacyAmbulance(n)) throw new Error(`${n.id}: an ambulance provider in the Emergency list`);
+}
+
+// The same district list the admin website uses (const LOC in admin/app.js).
+const adminJs = fs.readFileSync(new URL('../../admin/app.js', import.meta.url), 'utf8');
+const districts = JSON.parse(adminJs.match(/^const LOC = (\{.*\});$/m)[1]).districts;
+export const ambulanceProviders = ambulances.map((a) => {
+  const { published, migratedFrom, ...rest } = AmbulanceCore.fromLegacy(a, districts);
+  return rest;
+});
 
 const file = new URL('../../apps/mobile/assets/seed/emergency_numbers.json', import.meta.url);
-fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, contentVersion: '2026-11-24.1', numbers }, null, 2) + '\n');
-console.log(`${numbers.length} numbers (${ambulances.length} ambulance services) written to the app's bundled data`);
+fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, contentVersion: '2026-12-03.1', numbers }, null, 2) + '\n');
+const ambFile = new URL('../../apps/mobile/assets/seed/ambulances.json', import.meta.url);
+fs.writeFileSync(ambFile, JSON.stringify({ schemaVersion: 1, contentVersion: '2026-12-03.1', ambulances: ambulanceProviders }, null, 2) + '\n');
+console.log(`${numbers.length} government hotlines → emergency_numbers.json, ${ambulanceProviders.length} ambulance providers → ambulances.json`);
 
 if (process.argv.includes('--publish')) {
   const { listAll, commit, publishSnapshots } = await import('../lib/firestore.mjs');
   const now = new Date().toISOString();
   const live = await listAll('emergency_numbers');
   const keep = new Set(numbers.map((n) => n.id));
-  await commit([
-    ...numbers.map((n) => ({ set: [`emergency_numbers/${n.id}`, { ...n, published: true, updatedAt: now }] })),
-    ...live.filter((n) => !keep.has(n.id)).map((n) => ({ del: `emergency_numbers/${n.id}` })),
-  ]);
+  await commit(numbers.map((n) => ({ set: [`emergency_numbers/${n.id}`, { ...n, published: true, updatedAt: now }] })));
+  const extra = live.filter((n) => !keep.has(n.id));
+  if (extra.length) console.log(`Left as they are (not in this file): ${extra.map((n) => n.id).join(', ')}`);
   // Published in display order (999 first): apps up to 1.2.0 do not sort.
+  // Legacy ambulance records are replaced by their Ambulance-page copies for
+  // older apps (same rule as the admin website, AmbulanceCore.emergencySnapshot).
   const order = new Map(numbers.map((n, i) => [n.id, i]));
-  const published = (await listAll('emergency_numbers')).filter((n) => n.published).sort((a, b) => (order.get(a.id) ?? 99) - (order.get(b.id) ?? 99));
+  let amb = [];
+  try { amb = await listAll('ambulances'); } catch (e) { console.log('ambulances not readable yet:', e.message); }
+  const published = AmbulanceCore.emergencySnapshot((await listAll('emergency_numbers')).filter((n) => n.published), amb)
+    .sort((a, b) => (order.get(a.id) ?? 99) - (order.get(b.id) ?? 99));
   console.log('content version', await publishSnapshots({ emergency_numbers: published }), `(${published.length} numbers live)`);
 }

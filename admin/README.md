@@ -27,7 +27,8 @@ Every **Save** goes to the database and raises the content version.
 | **Dashboard** | Counts, a **To do** list of missing or doubtful data (click a line to go there), **Send content to phones now** | — |
 | **Announcements** | Notice on the app's home screen. Choose info, warning or urgent. Optional button: `https://…`, `tel:999`, or `app:/blood` to open a screen. Optional start and end dates | seconds |
 | **App & updates** | Newest app version and download links. **Use latest release** fills them from GitHub; the release script does this for you. Also: **Oldest build still allowed** (forces a red "Please update" card), show draft guides, show unchecked numbers | seconds |
-| **Emergency numbers** | National numbers (999, 102 …): category, Bangla and English text, "checked" status and source | seconds |
+| **Emergency (hotlines)** | **Government emergency hotlines and official helplines only** (999, 102, 109 …): service, responsible agency, hours, Bangla and English text, "checked" status, source and date. Filter by service, agency, checked, on phones. Adding a number that already exists, or an ambulance provider's number, is refused | seconds |
+| **Ambulance** | **Ambulance providers and their own booking numbers** (government ambulance services, hospital, private, non-profit). Statistics (total, published, drafts, verified, need verification, need rechecking); search by name or number; filter by division, district, category, verification, publication; **View** all details; **Publish/Unpublish**; private admin notes. New providers start as drafts. "Verified" needs a source and a date. A government hotline (999 …) or a number already listed is refused. **Copy legacy records** moves nothing: it copies the providers still stored with the emergency numbers (see `firebase/MIGRATION-ambulances.md`) | seconds |
 | **Hospitals & tests** | About 8,600 hospitals from the DGHS registry. Edit phone, address and tests with prices, or add your own. The list shows 300 rows; use **Search** | seconds |
 | **Pharmacies** | All 117,274 DGDA-licensed pharmacies built into the app: choose a district in **Find a shop in the DGDA register**, then **Edit** (add a phone number, mark open 24 hours) or **Hide** (closed, wrong). **+ Add** a shop that is not in the register | seconds |
 | **Medicines & prices** | All 38,834 medicines of the DGDA price list built into the app: **Find a medicine**, then **Edit** the price or details, or **Hide** it. **+ Add** a medicine DGDA does not list | seconds |
@@ -45,6 +46,16 @@ Every **Save** goes to the database and raises the content version.
 2. Type in **Search…** (any word: a name, a district, part of a number).
 3. Click **Edit** on the row, change the fields, then **Save**. Or click **+ Add** for a new entry, or **Delete** to remove one; Delete asks first.
 4. A field you empty is removed. Phone numbers can be typed in any form, including Bangla digits (০১৯০১-…). They are stored as `+8801…`.
+
+## Emergency or Ambulance?
+
+| The number is… | Page |
+|---|---|
+| a national/government emergency hotline or helpline (999, 102, 109, 1098, 16263, 1090 …) | **Emergency (hotlines)** |
+| the booking number of a specific ambulance service, even a government one | **Ambulance** |
+| a hospital's ambulance, a private or non-profit ambulance | **Ambulance** |
+
+999 stays in Emergency even though it can send an ambulance. Phones show each record once: Emergency numbers on the Emergency screen, ambulance providers on the Ambulance screen.
 
 ## Medicines and pharmacies built into the app
 
@@ -76,4 +87,4 @@ The full list is in `tools/fire-import/report.txt`.
 
 `firebase deploy --only hosting` from the repo root, or `.\tool\release.ps1 -WebsiteOnly`. Before each deploy, `tools/admin-data/copy.mjs` copies the built-in DGDA lists to `admin/data/` (not kept in git) for the Medicines and Pharmacies pages.
 
-Security rules are in `firebase/firestore.rules` and tested by `firebase/rules-test` (`npm install && npm test`; needs Java).
+Security rules are in `firebase/firestore.rules` and tested by `firebase/rules-test` (`npm install && npm test`; needs Java). The panel itself is tested against a fake backend by `tools/admin-e2e` (`npm install && npm test`). **The Ambulance page needs the rules deployed first** (`firebase deploy --only firestore:rules`); until then it says so and everything else works as before.
