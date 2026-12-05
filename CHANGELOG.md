@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.11.0 (build 23) — 2026-12-05
 **Ambulance is its own section** (admin website and app)
 - **Emergency = government hotlines** (999, 102, 109, 1098, 16263, 1090 …). **Ambulance = ambulance providers and their own booking numbers.** They are stored, managed and shown separately; 999 stays in Emergency and stays one tap away everywhere (SOS, Emergency, Ambulance, accident mode).
 - App: new **Ambulance** screen with search by name, number (also Bangla digits, +880) or area, division/district filters, category chips (government, private, non-profit, hospital, other), your district first, Call buttons for every number, hours, coverage and ambulance types when known, source and verification, and whether the list is the built-in one or the copy saved on the phone. Works offline. The Emergency screen lists only hotlines and links to Ambulance.
